@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Yönetim | Doğuş Hair Designer</title>
+<style>
+:root{--bg:#0b0b0b;--card:#151515;--line:#262626;--gold:#d4a24c;--text:#f4f4f4;--muted:#9a9a9a}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:20px}
+.wrap{max-width:1100px;margin:auto}h1{color:var(--gold);margin-bottom:16px;font-size:1.5rem}
+.btn{background:var(--gold);color:#111;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.s{padding:5px 10px;font-size:.8rem}.btn.r{background:#c0392b;color:#fff}.btn.g{background:#2e8b57;color:#fff}.btn.x{background:#333;color:#fff}
+input,select,textarea{padding:10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--text);font:inherit}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}.tabs button{background:var(--card);border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:30px;cursor:pointer}.tabs button.on{background:var(--gold);color:#111;font-weight:700}
+.tab{display:none}.tab.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{display:block;font-size:1.6rem;color:var(--gold)}.stat span{color:var(--muted);font-size:.85rem}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.day{margin:18px 0 8px;color:var(--gold);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card small{color:var(--muted)}.tag{padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:700}
+.bekliyor{background:#8a6d1f}.onaylandi,.onay{background:#2e8b57}.iptal{background:#7a2b2b}.tamamlandi{background:#3a4a6a}
+.act{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+#login{max-width:320px;margin:20vh auto;text-align:center}#login input{width:100%;margin:12px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}details summary{cursor:pointer;color:var(--gold);font-weight:700}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.srow{display:grid;grid-template-columns:50px 1.5fr 80px 70px 2fr 1.5fr 2fr 40px;gap:6px;margin-bottom:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.gal div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+h3{margin:18px 0 10px;color:var(--gold)}label{color:var(--muted);font-size:.85rem;display:block;margin-bottom:3px}
+</style></head><body>
+<div id="login"><h1>Yönetim Girişi</h1><input id="pw" type="password" placeholder="Şifre" onkeydown="if(event.key=='Enter')doLogin()"><button class="btn" style="width:100%" onclick="doLogin()">Giriş</button><p id="le" style="color:#ff6b6b;margin-top:10px"></p></div>
+<div class="wrap" id="app" style="display:none">
+  <h1>💈 Doğuş Hair Designer · Yönetim</h1>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="tab on" id="t-rand">
+    <div class="stats" id="stats"></div>
+    <details><summary>➕ Telefonla gelen randevu ekle</summary><div class="f">
+      <input id="an" placeholder="Ad Soyad"><input id="ap" placeholder="Telefon"><input id="ae" placeholder="E-posta (ops.)"><select id="as"></select><input id="ad" type="date"><input id="at" placeholder="Saat (örn 14:30)">
+      <select id="ai"></select><input id="aa" placeholder="Adres"><button class="btn" onclick="addA()">Ekle</button></div><p id="am" style="margin-top:8px;color:var(--muted)"></p></details>
+    <div class="bar">
+      <input id="q" placeholder="Ara: ad / telefon / kod" oninput="draw()">
+      <select id="flt" onchange="draw()"><option value="">Tüm durumlar</option><option>bekliyor</option><option>onaylandi</option><option>tamamlandi</option><option>iptal</option></select>
+      <select id="rng" onchange="draw()"><option value="up">Yaklaşanlar</option><option value="today">Bugün</option><option value="all">Hepsi</option></select>
+      <a class="btn s x" href="#" onclick="exp();return false">CSV indir</a>
+      <span style="margin-left:auto;color:var(--muted)">Gün kapat:</span><input type="date" id="bd"><button class="btn s" onclick="blk(true)">Kapat</button>
+    </div>
+    <div id="blocked" style="margin-bottom:10px;color:var(--muted)"></div><div id="list"></div>
+  </div>
+
+  <div class="tab" id="t-mus"><div class="bar"><input id="mq" placeholder="Müşteri ara" oninput="drawCust()"></div><div id="cust"></div></div>
+
+  <div class="tab" id="t-ayar">
+    <h3>Hizmetler ve fiyatlar</h3>
+    <div class="srow" style="color:var(--muted);font-size:.8rem"><span>İkon</span><span>Ad</span><span>Fiyat ₺</span><span>Süre dk</span><span>Açıklama</span><span>Ad (EN)</span><span>Açıklama (EN)</span><span></span></div>
+    <div id="srows"></div><button class="btn s x" onclick="addRow()">+ Hizmet ekle</button>
+    <h3>Genel ayarlar</h3>
+    <div class="f">
+      <div><label>Açılış</label><input id="so" type="time"></div><div><label>Kapanış</label><input id="sc" type="time"></div>
+      <div><label>Telefon</label><input id="sp"></div><div><label>Instagram linki</label><input id="si" placeholder="https://instagram.com/..."></div>
+      <div><label>Google Maps / işletme linki</label><input id="sm"></div></div>
+    <label style="margin-top:12px">Kapalı haftalık günler</label><div id="wd" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    <br><button class="btn" onclick="saveSet()">Ayarları Kaydet</button> <span id="sMsg" style="color:var(--muted)"></span>
+  </div>
+
+  <div class="tab" id="t-gal">
+    <h3>Fotoğraf ekle</h3><div class="f"><input id="gf" type="file" accept="image/*" multiple><input id="gc" placeholder="Başlık (opsiyonel)"><button class="btn" onclick="upG()">Yükle</button></div><p id="gm" style="color:var(--muted);margin:8px 0"></p>
+    <div class="gal" id="glist"></div>
+  </div>
+
+  <div class="tab" id="t-yor"><div id="rlist"></div></div>
+</div>
+<script>
+let T=localStorage.tok||'',D=null;const H=()=>({'Authorization':'Bearer '+T});const $=i=>document.getElementById(i);
+const TABS=[['rand','📅 Randevular'],['mus','👥 Müşteriler'],['ayar','⚙️ Hizmet & Ayarlar'],['gal','🖼️ Galeri'],['yor','⭐ Yorumlar']];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showTab(k){TABS.forEach(([a])=>{$('t-'+a).classList.toggle('on',a==k)});drawTabs(k)}
+function drawTabs(k){const pend=D?D.reviews.filter(r=>r.status=='bekliyor').length:0;$('tabs').innerHTML=TABS.map(([a,b])=>`<button class="${a==k?'on':''}" onclick="showTab('${a}')">${b}${a=='yor'&&pend?' ('+pend+')':''}</button>`).join('')}
+let curTab='rand';const _s=showTab;showTab=function(k){curTab=k;_s(k)};
+async function doLogin(){const r=await fetch('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('pw').value})});const j=await r.json();
+  if(!r.ok)return $('le').textContent=j.error;T=j.token;localStorage.tok=T;load()}
+let setInit=false;
+async function load(){const r=await fetch('/api/admin/list',{headers:H()});if(r.status==401){localStorage.tok='';return}
+  D=await r.json();$('login').style.display='none';$('app').style.display='block';
+  if(!$('as').options.length){$('ai').innerHTML=D.districts.map(s=>`<option>${s}</option>`).join('')}
+  $('as').innerHTML=D.services.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  if(!setInit){setInit=true;fillSet()}
+  draw();drawCust();drawG();drawR();drawTabs(curTab)}
+const tr=d=>d.split('-').reverse().join('.');
+function draw(){
+  const today=new Date().toISOString().slice(0,10),A=D.appointments,live=A.filter(x=>x.status!='iptal');
+  const wk=new Date(Date.now()+7*864e5).toISOString().slice(0,10),mo=today.slice(0,7);
+  const sum=l=>l.reduce((a,x)=>a+(x.total||0),0);
+  $('stats').innerHTML=[['Bugün',live.filter(x=>x.date==today).length],['Bekleyen',A.filter(x=>x.status=='bekliyor').length],['Önümüzdeki 7 gün',live.filter(x=>x.date>=today&&x.date<=wk).length],
+   ['Bu ay ciro (tamamlanan)',sum(A.filter(x=>x.status=='tamamlandi'&&x.date.startsWith(mo)))+' ₺'],['Beklenen ciro',sum(live.filter(x=>x.date>=today&&x.status!='tamamlandi'))+' ₺']].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  const q=$('q').value.toLowerCase();
+  let a=A.filter(x=>(!$('flt').value||x.status==$('flt').value)&&($('rng').value=='all'||($('rng').value=='today'?x.date==today:x.date>=today))&&(!q||[x.name,x.phone,x.code].join(' ').toLowerCase().includes(q)));
+  let last='';$('list').innerHTML=a.map(x=>{let h='';if(x.date!=last){last=x.date;h=`<div class="day">${tr(x.date)}${x.date==today?' · BUGÜN':''}</div>`}
+  return h+`<div class="card"><div><b>${x.time}</b> <span class="tag ${x.status}">${x.status}</span> <small>#${x.code||x.id} · ${x.minutes||30} dk</small><br>
+  ${esc(x.name)} · <a style="color:var(--gold)" href="tel:${x.phone}">${x.phone}</a>${x.email?' · '+esc(x.email):''}<br><small>${esc(x.service)} · ${x.total||''} ₺ · ${esc(x.district)} · ${esc(x.address)}${x.note?' · Not: '+esc(x.note):''}</small></div>
+  <div class="act"><button class="btn s g" onclick="st(${x.id},'onaylandi')">Onayla</button><button class="btn s x" onclick="st(${x.id},'tamamlandi')">Tamamlandı</button><button class="btn s r" onclick="st(${x.id},'iptal')">İptal</button>
+  <a class="btn s" target="_blank" href="https://wa.me/${x.phone.replace(/^0/,'90')}">WhatsApp</a>
+  <a class="btn s x" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.address+' '+(x.district||'')+' İstanbul')}">📍 Harita</a></div></div>`}).join('')||'<p style="color:var(--muted)">Randevu yok.</p>';
+  $('blocked').innerHTML=D.blocked.length?'Kapalı günler: '+D.blocked.map(d=>`${d} <a href="#" style="color:var(--gold)" onclick="$('bd').value='${d}';blk(false);return false">[aç]</a>`).join(', '):''}
+function drawCust(){const m={};D.appointments.forEach(x=>{const c=m[x.phone]||(m[x.phone]={name:x.name,phone:x.phone,email:x.email,n:0,done:0,sum:0,last:''});c.n++;if(x.status=='tamamlandi'){c.done++;c.sum+=x.total||0}if(x.date>c.last)c.last=x.date});
+  const q=$('mq').value.toLowerCase();const L=Object.values(m).filter(c=>!q||(c.name+c.phone).toLowerCase().includes(q)).sort((a,b)=>b.done-a.done||b.n-a.n);
+  $('cust').innerHTML=L.map(c=>`<div class="card"><div><b>${esc(c.name)}</b> · <a style="color:var(--gold)" href="tel:${c.phone}">${c.phone}</a>${c.email?' · '+esc(c.email):''}<br><small>${c.n} randevu · ${c.done} tamamlanan · ${c.sum} ₺ · son: ${c.last?tr(c.last):'-'}</small></div><div class="act"><a class="btn s" target="_blank" href="https://wa.me/${c.phone.replace(/^0/,'90')}">WhatsApp</a></div></div>`).join('')||'<p style="color:var(--muted)">Müşteri yok.</p>'}
+const WD=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+function fillSet(){const s=D.settings;$('so').value=s.open;$('sc').value=s.close;$('sp').value=s.phone;$('si').value=s.instagram;$('sm').value=s.maps;
+  $('wd').innerHTML=WD.map((d,i)=>`<label style="color:var(--text)"><input type="checkbox" style="width:auto" value="${i}" ${s.closed_weekdays.includes(i)?'checked':''}> ${d}</label>`).join('');
+  $('srows').innerHTML='';s.services.forEach(addRow)}
+function addRow(s){s=s&&s.name!==undefined?s:{id:'',icon:'✂️',name:'',price:0,min:30,desc:''};const d=document.createElement('div');d.className='srow';d.dataset.id=s.id;
+  d.innerHTML=`<input value="${esc(s.icon)}"><input value="${esc(s.name)}" placeholder="Hizmet adı"><input type="number" value="${s.price}"><input type="number" step="30" min="30" value="${s.min}"><input value="${esc(s.desc)}"><input value="${esc(s.name_en||'')}" placeholder="English name"><input value="${esc(s.desc_en||'')}" placeholder="English description"><button class="btn s r" onclick="this.parentNode.remove()">✕</button>`;$('srows').appendChild(d)}
+async function saveSet(){const services=[...document.querySelectorAll('#srows .srow')].map(r=>{const i=r.querySelectorAll('input');return{id:r.dataset.id,icon:i[0].value,name:i[1].value,price:+i[2].value,min:+i[3].value,desc:i[4].value,name_en:i[5].value,desc_en:i[6].value}});
+  const cw=[...document.querySelectorAll('#wd input:checked')].map(i=>+i.value);
+  const r=await fetch('/api/admin/settings',{method:'POST',headers:H(),body:JSON.stringify({services,open:$('so').value,close:$('sc').value,phone:$('sp').value,instagram:$('si').value,maps:$('sm').value,closed_weekdays:cw})});
+  $('sMsg').textContent=r.ok?'✅ Kaydedildi, site güncellendi':'❌ Hata';if(r.ok){setInit=false;load()}}
+function drawG(){$('glist').innerHTML=D.gallery.map(g=>`<div><img src="/uploads/${g.file}"><small style="color:var(--muted)">${esc(g.caption)}</small><br><button class="btn s r" onclick="delG(${g.id})">Sil</button></div>`).join('')||'<p style="color:var(--muted)">Henüz fotoğraf yok. Eklediğinde sitede Galeri bölümü görünür.</p>'}
+function shrink(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.src=URL.createObjectURL(f)})}
+async function upG(){const fs=$('gf').files;if(!fs.length)return $('gm').textContent='Dosya seçin.';let ok=0;for(const f of fs){const r=await fetch('/api/admin/gallery',{method:'POST',headers:H(),body:JSON.stringify({image:await shrink(f),caption:$('gc').value})});if(r.ok)ok++}
+  $('gm').textContent=`✅ ${ok} fotoğraf yüklendi`;$('gf').value='';load()}
+async function delG(id){if(!confirm('Silinsin mi?'))return;await fetch('/api/admin/gallery_del',{method:'POST',headers:H(),body:JSON.stringify({id})});load()}
+function drawR(){$('rlist').innerHTML=D.reviews.map(r=>`<div class="card"><div><b>${esc(r.name)}</b> <span class="tag ${r.status}">${r.status}</span> <span style="color:var(--gold)">${'★'.repeat(r.rating)}</span><br><small>${esc(r.text)||'(yorum metni yok)'}</small></div><div class="act">${r.status!='onay'?`<button class="btn s g" onclick="rv(${r.id},'onay')">Yayınla</button>`:''}<button class="btn s r" onclick="rv(${r.id},'sil')">Sil</button></div></div>`).join('')||'<p style="color:var(--muted)">Henüz yorum yok. Müşteriler tamamlanan randevudan sonra yorum bırakabilir.</p>'}
+async function rv(id,action){await fetch('/api/admin/review',{method:'POST',headers:H(),body:JSON.stringify({id,action})});load()}
+async function st(id,status){await fetch('/api/admin/status',{method:'POST',headers:H(),body:JSON.stringify({id,status})});load()}
+async function blk(b){if(!$('bd').value)return;await fetch('/api/admin/block',{method:'POST',headers:H(),body:JSON.stringify({date:$('bd').value,block:b})});load()}
+async function addA(){const r=await fetch('/api/admin/add',{method:'POST',headers:H(),body:JSON.stringify({name:$('an').value,phone:$('ap').value,email:$('ae').value,service:$('as').value,date:$('ad').value,time:$('at').value,district:$('ai').value,address:$('aa').value})});
+  const j=await r.json();$('am').textContent=r.ok?'✅ Eklendi, kod: '+j.code:'❌ '+j.error;if(r.ok)load()}
+function exp(){const rows=[['Tarih','Saat','Ad','Telefon','Hizmet','Tutar','İlçe','Adres','Durum']].concat(D.appointments.map(x=>[x.date,x.time,x.name,x.phone,x.service,x.total,x.district,x.address,x.status]));
+  const c=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='randevular.csv';a.click()}
+drawTabs('rand');if(T)load();setInterval(()=>{if(T&&D&&document.activeElement.tagName!='INPUT')load()},30000);
+</script></body></html>
