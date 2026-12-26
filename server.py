@@ -14,6 +14,7 @@ PORT = int(os.environ.get("PORT", 8000))
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")   # yayınlayınca alan adınız
 OPEN_MIN, CLOSE_MIN = 12 * 60, 21 * 60
 STEP = 30
+BLOCK_MINUTES = 180           # her randevu arası en az 3 saat (180 dk) ara
 DAYS_AHEAD = 21
 CLOSED_WEEKDAYS = []
 MAX_ACTIVE_PER_PHONE = 3
@@ -291,11 +292,12 @@ def slots_for(dt, duration):
     ])
     if r_blk.fetchone():
         return []
-    busy = [(mins(r["time"]), mins(r["time"]) + (r["minutes"] or 30)) for r in r_app]
+    busy = [(mins(r["time"]), mins(r["time"]) + max(r["minutes"] or 30, BLOCK_MINUTES)) for r in r_app]
+    need = max(duration, BLOCK_MINUTES)
     now, res, t = now_tr(), [], OPEN_MIN
     while t + duration <= CLOSE_MIN:
         past = dt == now.date() and t <= now.hour * 60 + now.minute
-        ok = not past and all(t + duration <= b0 or t >= b1 for b0, b1 in busy)
+        ok = not past and all(t + need <= b0 or t >= b1 for b0, b1 in busy)
         res.append({"time": hm(t), "available": ok})
         t += STEP
     return res
