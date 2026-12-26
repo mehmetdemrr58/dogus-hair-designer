@@ -20,12 +20,11 @@ MAX_ACTIVE_PER_PHONE = 3
 REMINDER_MIN = 120            # randevudan kaç dk önce hatırlatma maili
 LOYALTY_EVERY, LOYALTY_PERCENT = 5, 0   # sadakat indirimi KAPALI (%0)
 SERVICES = [
-    {"id": "sac", "name": "Saç Kesimi", "price": 300, "min": 30, "icon": "✂️", "desc": "Yüz hattınıza uygun modern kesim", "name_en": "Haircut", "desc_en": "Modern cut suited to your face shape"},
-    {"id": "sakal", "name": "Sakal Tıraşı", "price": 200, "min": 30, "icon": "🧔", "desc": "Sıcak havlu, ustura ve şekillendirme", "name_en": "Beard Trim", "desc_en": "Hot towel, razor shave and shaping"},
-    {"id": "sacsakal", "name": "Saç + Sakal", "price": 450, "min": 60, "icon": "💈", "desc": "Komple bakım paketi", "name_en": "Haircut + Beard", "desc_en": "Complete grooming package"},
-    {"id": "cocuk", "name": "Çocuk Tıraşı", "price": 250, "min": 30, "icon": "👦", "desc": "Sabırlı, eğlenceli, hijyenik", "name_en": "Kids' Haircut", "desc_en": "Patient, fun and hygienic"},
-    {"id": "bakim", "name": "Cilt Bakımı + Maske", "price": 350, "min": 30, "icon": "🧴", "desc": "Temizlik, peeling ve maske", "name_en": "Skin Care + Mask", "desc_en": "Cleansing, peeling and mask"},
-    {"id": "damat", "name": "Damat Tıraşı", "price": 1200, "min": 120, "icon": "🤵", "desc": "Özel gün VIP paketi", "name_en": "Groom Package", "desc_en": "Special day VIP package"},
+    {"id": "sac", "name": "Saç Kesimi", "price": 600, "min": 30, "icon": "✂️", "desc": "Yüz hattınıza uygun modern kesim", "name_en": "Haircut", "desc_en": "Modern cut suited to your face shape"},
+    {"id": "sakal", "name": "Sakal Tıraşı", "price": 350, "min": 30, "icon": "🧔", "desc": "Sıcak havlu, ustura ve şekillendirme", "name_en": "Beard Trim", "desc_en": "Hot towel, razor shave and shaping"},
+    {"id": "sacsakal", "name": "Saç + Sakal", "price": 850, "min": 60, "icon": "💈", "desc": "Komple bakım paketi", "name_en": "Haircut + Beard", "desc_en": "Complete grooming package"},
+    {"id": "bakim", "name": "Cilt Bakımı + Maske", "price": 500, "min": 30, "icon": "🧴", "desc": "Temizlik, peeling ve maske", "name_en": "Skin Care + Mask", "desc_en": "Cleansing, peeling and mask"},
+    {"id": "damat", "name": "Damat Tıraşı", "price": 2500, "min": 120, "icon": "🤵", "desc": "Özel gün VIP paketi", "name_en": "Groom Package", "desc_en": "Special day VIP package"},
 ]
 # Merkez: Başakşehir / Kayabaşı. Ek ev ziyareti ücreti (₺), merkeze uzaklığa göre
 _TIERS = {
