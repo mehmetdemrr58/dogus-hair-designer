@@ -366,6 +366,11 @@ class H(BaseHTTPRequestHandler):
     def authed(self):
         return self.headers.get("Authorization", "").replace("Bearer ", "") in TOKENS
 
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.end_headers()
+
     def do_GET(self):
         u = urlparse(self.path)
         q = parse_qs(u.query)
