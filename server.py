@@ -4,7 +4,7 @@
 import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time
 import http.client
 from email.message import EmailMessage
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -12,7 +12,7 @@ from urllib.parse import urlparse, parse_qs
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "dogus123")   # <-- DEĞİŞTİRİN
 PORT = int(os.environ.get("PORT", 8000))
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")   # yayınlayınca alan adınız
-OPEN_MIN, CLOSE_MIN = 10 * 60, 21 * 60
+OPEN_MIN, CLOSE_MIN = 12 * 60, 21 * 60
 STEP = 30
 DAYS_AHEAD = 21
 CLOSED_WEEKDAYS = []
@@ -191,6 +191,9 @@ def apply_settings(s):
     if "maps" in s: MAPS = str(s["maps"]).strip()[:300]
 
 
+TR_TZ = timezone(timedelta(hours=3))  # Türkiye saati (UTC+3)
+def now_tr(): return datetime.now(TR_TZ).replace(tzinfo=None)
+def today_tr(): return now_tr().date()
 def hm(t): return f"{t // 60:02d}:{t % 60:02d}"
 def mins(s): h, m = str(s).split(":"); return int(h) * 60 + int(m)
 def fdate(d): return datetime.strptime(d, "%Y-%m-%d").strftime("%d.%m.%Y")
@@ -220,9 +223,9 @@ def send_mail(to, subject, text):
 def reminder_loop():
     while True:
         try:
-            now = datetime.now()
+            now = now_tr()
             for a in db.execute("SELECT * FROM appointments WHERE reminded=0 AND status IN('bekliyor','onaylandi') AND date>=?",
-                                (date.today().isoformat(),)).fetchall():
+                                (today_tr().isoformat(),)).fetchall():
                 start = datetime.strptime(f"{a['date']} {a['time']}", "%Y-%m-%d %H:%M")
                 if timedelta(0) < start - now <= timedelta(minutes=REMINDER_MIN):
                     txt = (f"Hatırlatma: bugün {a['time']} - {a['service']}\nAd: {a['name']} · {a['phone']}\nAdres: {a['district']} / {a['address']}")
@@ -242,7 +245,7 @@ def valid_date(d):
         dt = datetime.strptime(d, "%Y-%m-%d").date()
     except Exception:
         return None
-    if dt < date.today() or dt > date.today() + timedelta(days=DAYS_AHEAD):
+    if dt < today_tr() or dt > today_tr() + timedelta(days=DAYS_AHEAD):
         return None
     return dt
 
@@ -262,7 +265,7 @@ def slots_for(dt, duration):
     if r_blk.fetchone():
         return []
     busy = [(mins(r["time"]), mins(r["time"]) + (r["minutes"] or 30)) for r in r_app]
-    now, res, t = datetime.now(), [], OPEN_MIN
+    now, res, t = now_tr(), [], OPEN_MIN
     while t + duration <= CLOSE_MIN:
         past = dt == now.date() and t <= now.hour * 60 + now.minute
         ok = not past and all(t + duration <= b0 or t >= b1 for b0, b1 in busy)
@@ -297,7 +300,7 @@ def create_booking(d, admin=False):
     with LOCK:
         if not admin:
             n = db.execute("SELECT COUNT(*) c FROM appointments WHERE phone=? AND status IN('bekliyor','onaylandi') AND date>=?",
-                           (phone, date.today().isoformat())).fetchone()["c"]
+                           (phone, today_tr().isoformat())).fetchone()["c"]
             if n >= MAX_ACTIVE_PER_PHONE:
                 return {"error": "Aktif randevu limitine ulaştınız. Lütfen bizi arayın."}, 429
         if t not in [s["time"] for s in slots_for(dt, svc["min"]) if s["available"]]:
@@ -308,7 +311,7 @@ def create_booking(d, admin=False):
             "INSERT INTO appointments(name,phone,address,service,date,time,note,created,code,email,district,total,minutes,status)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (name, phone, address, svc["name"], dt.isoformat(), t, str(d.get("note", ""))[:300],
-             datetime.now().isoformat(timespec="seconds"), code, email, district, total, svc["min"],
+             now_tr().isoformat(timespec="seconds"), code, email, district, total, svc["min"],
              "onaylandi" if admin else "bekliyor"))
         db.commit()
     info = (f"Randevu kodu: {code}\nHizmet: {svc['name']} ({svc['min']} dk)\nTarih: {fdate(dt.isoformat())} {t}\n"
@@ -369,7 +372,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/health":
             return self.send({"ok": True})
         if u.path == "/api/config":
-            today_str = date.today().isoformat()
+            today_str = today_tr().isoformat()
             if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == today_str:
                 return self.send(CFG_CACHE["data"])
             r_blk, r_cnt, r_gal, r_rev = db_many([
@@ -381,7 +384,7 @@ class H(BaseHTTPRequestHandler):
             blk_set = {r["date"] for r in r_blk}
             days = []
             for i in range(DAYS_AHEAD + 1):
-                d = date.today() + timedelta(days=i)
+                d = today_tr() + timedelta(days=i)
                 days.append({"date": d.isoformat(), "weekday": d.weekday(),
                              "open": d.weekday() not in CLOSED_WEEKDAYS and d.isoformat() not in blk_set})
             rv = r_cnt.fetchone()
@@ -453,7 +456,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 with LOCK:
                     db.execute("INSERT INTO reviews(appt_id,name,rating,text,created) VALUES(?,?,?,?,?)",
-                               (a["id"], a["name"], rating, text, datetime.now().isoformat(timespec="seconds"))); db.commit()
+                               (a["id"], a["name"], rating, text, now_tr().isoformat(timespec="seconds"))); db.commit()
             except sqlite3.IntegrityError:
                 return self.send({"error": "Bu randevu için zaten yorum yaptınız."}, 409)
             send_mail(NOTIFY_EMAIL, f"Yeni yorum ({rating}★) - {a['name']}", f"{text}\n\nPanelden onaylayın: {SITE_URL}/admin.html")
