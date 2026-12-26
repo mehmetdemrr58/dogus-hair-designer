@@ -42,6 +42,8 @@ MAPS = ""           # Google işletme profili / harita linki
 NOTIFY_EMAIL = "mehmetdemr1158@gmail.com"
 SMTP_USER = os.environ.get("SMTP_USER", "mehmetdemr1158@gmail.com")
 SMTP_PASS = os.environ.get("SMTP_PASS", "")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+MAIL_LOG = {"ok": None, "msg": "Henüz mail gönderilmedi"}
 # ====================================================================================
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -203,20 +205,46 @@ if row:
     apply_settings(json.loads(row["v"]))
 
 
-def send_mail(to, subject, text):
-    if not SMTP_PASS or not to:
-        return
-    def run():
+def _send_mail_sync(to, subject, text):
+    if not to:
+        return False, "Alıcı e-posta boş"
+    if RESEND_API_KEY:
         try:
-            m = EmailMessage()
-            m["Subject"], m["From"], m["To"] = subject, f"{BRAND} <{SMTP_USER}>", to
-            m.set_content(text)
-            with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=20) as s:
-                s.login(SMTP_USER, SMTP_PASS)
-                s.send_message(m)
+            conn = http.client.HTTPSConnection("api.resend.com", timeout=15)
+            body = json.dumps({"from": f"{BRAND} <onboarding@resend.dev>", "to": [to], "subject": subject, "text": text}).encode()
+            conn.request("POST", "/emails", body, {"Authorization": f"Bearer {RESEND_API_KEY}", "Content-Type": "application/json"})
+            r = conn.getresponse(); raw = r.read().decode(errors="ignore")
+            if r.status < 300:
+                MAIL_LOG.update({"ok": True, "msg": f"Resend OK -> {to}"}); return True, MAIL_LOG["msg"]
+            MAIL_LOG.update({"ok": False, "msg": f"Resend {r.status}: {raw[:160]}"}); return False, MAIL_LOG["msg"]
         except Exception as e:
-            print("[HATA] E-posta:", e)
-    threading.Thread(target=run, daemon=True).start()
+            MAIL_LOG.update({"ok": False, "msg": f"Resend hata: {e}"}); return False, MAIL_LOG["msg"]
+    if not SMTP_PASS:
+        MAIL_LOG.update({"ok": False, "msg": "SMTP_PASS ayarlı değil"}); return False, MAIL_LOG["msg"]
+    m = EmailMessage()
+    m["Subject"], m["From"], m["To"] = subject, f"{BRAND} <{SMTP_USER}>", to
+    m.set_content(text)
+    ctx, errs = ssl.create_default_context(), []
+    for mode, port in (("ssl", 465), ("tls", 587)):
+        try:
+            if mode == "ssl":
+                with smtplib.SMTP_SSL("smtp.gmail.com", port, context=ctx, timeout=10) as s:
+                    s.login(SMTP_USER, SMTP_PASS); s.send_message(m)
+            else:
+                with smtplib.SMTP("smtp.gmail.com", port, timeout=10) as s:
+                    s.starttls(context=ctx); s.login(SMTP_USER, SMTP_PASS); s.send_message(m)
+            MAIL_LOG.update({"ok": True, "msg": f"Gmail ({port}) OK -> {to}"}); return True, MAIL_LOG["msg"]
+        except Exception as e:
+            errs.append(f"{port}: {e}")
+    MAIL_LOG.update({"ok": False, "msg": " | ".join(errs)})
+    print("[HATA] E-posta:", MAIL_LOG["msg"])
+    return False, MAIL_LOG["msg"]
+
+
+def send_mail(to, subject, text):
+    if not to or (not SMTP_PASS and not RESEND_API_KEY):
+        return
+    threading.Thread(target=_send_mail_sync, args=(to, subject, text), daemon=True).start()
 
 
 def reminder_loop():
@@ -482,6 +510,9 @@ class H(BaseHTTPRequestHandler):
             return self.send({"error": "Şifre hatalı"}, 401)
         if not u.path.startswith("/api/admin/") or not self.authed():
             return self.send({"error": "yetkisiz"}, 401)
+        if u.path == "/api/admin/test_mail":
+            ok, msg = _send_mail_sync(NOTIFY_EMAIL, f"{BRAND} - Mail Testi", "Mail bildirim sistemi test edildi.")
+            return self.send({"ok": ok, "msg": msg}, 200 if ok else 500)
         if u.path == "/api/admin/add":
             r, c = create_booking(d, admin=True); return self.send(r, c)
         if u.path == "/api/admin/status":

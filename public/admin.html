@@ -40,6 +40,7 @@ h3{margin:18px 0 10px;color:var(--gold)}label{color:var(--muted);font-size:.85re
       <select id="flt" onchange="draw()"><option value="">Tüm durumlar</option><option>bekliyor</option><option>onaylandi</option><option>tamamlandi</option><option>iptal</option></select>
       <select id="rng" onchange="draw()"><option value="up">Yaklaşanlar</option><option value="today">Bugün</option><option value="all">Hepsi</option></select>
       <a class="btn s x" href="#" onclick="exp();return false">CSV indir</a>
+      <button class="btn s x" onclick="testMail()">📧 Mail Testi</button>
       <span style="margin-left:auto;color:var(--muted)">Gün kapat:</span><input type="date" id="bd"><button class="btn s" onclick="blk(true)">Kapat</button>
     </div>
     <div id="blocked" style="margin-bottom:10px;color:var(--muted)"></div><div id="list"></div>
@@ -123,6 +124,7 @@ async function st(id,status){await fetch('/api/admin/status',{method:'POST',head
 async function blk(b){if(!$('bd').value)return;await fetch('/api/admin/block',{method:'POST',headers:H(),body:JSON.stringify({date:$('bd').value,block:b})});load()}
 async function addA(){const r=await fetch('/api/admin/add',{method:'POST',headers:H(),body:JSON.stringify({name:$('an').value,phone:$('ap').value,email:$('ae').value,service:$('as').value,date:$('ad').value,time:$('at').value,district:$('ai').value,address:$('aa').value})});
   const j=await r.json();$('am').textContent=r.ok?'✅ Eklendi, kod: '+j.code:'❌ '+j.error;if(r.ok)load()}
+async function testMail(){const r=await fetch('/api/admin/test_mail',{method:'POST',headers:H()});const j=await r.json();alert((j.ok?'✅ ':'❌ ')+j.msg)}
 function exp(){const rows=[['Tarih','Saat','Ad','Telefon','Hizmet','Tutar','İlçe','Adres','Durum']].concat(D.appointments.map(x=>[x.date,x.time,x.name,x.phone,x.service,x.total,x.district,x.address,x.status]));
   const c=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='randevular.csv';a.click()}
 drawTabs('rand');if(T)load();setInterval(()=>{if(T&&D&&document.activeElement.tagName!='INPUT')load()},30000);
