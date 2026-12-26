@@ -2,7 +2,7 @@
 Çalıştır:  python server.py   ->  http://localhost:8000   Yönetim: /admin.html
 """
 import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time
-import urllib.request, urllib.error
+import http.client
 from email.message import EmailMessage
 from datetime import datetime, timedelta, date
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -66,10 +66,13 @@ class _TursoRes:
 
 
 class TursoDB:
-    """Turso (libSQL) HTTP v2 istemcisi - ek paket gerektirmez."""
+    """Turso (libSQL) HTTP v2 istemcisi - keep-alive ile hızlı."""
     def __init__(self, url, token):
-        self.url = url.replace("libsql://", "https://").rstrip("/") + "/v2/pipeline"
+        u = urlparse(url.replace("libsql://", "https://"))
+        self.host = u.netloc
         self.token = token
+        self._lock = threading.Lock()
+        self._conn = None
 
     def _arg(self, v):
         if v is None: return {"type": "null"}
@@ -85,13 +88,30 @@ class TursoDB:
         if t == "float": return float(c["value"])
         return c.get("value")
 
+    def _post(self, payload):
+        hdrs = {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json", "Connection": "keep-alive"}
+        with self._lock:
+            for _ in range(2):
+                try:
+                    if not self._conn:
+                        self._conn = http.client.HTTPSConnection(self.host, timeout=20)
+                    self._conn.request("POST", "/v2/pipeline", payload, hdrs)
+                    r = self._conn.getresponse()
+                    raw = r.read()
+                    if r.status >= 400:
+                        raise RuntimeError(f"Turso HTTP {r.status}: {raw[:200]}")
+                    return json.loads(raw)["results"]
+                except Exception:
+                    try:
+                        if self._conn: self._conn.close()
+                    except Exception: pass
+                    self._conn = None
+            raise RuntimeError("Turso bağlantı hatası")
+
     def _pipe(self, stmts):
         reqs = [{"type": "execute", "stmt": {"sql": s, "args": [self._arg(x) for x in p]}} for s, p in stmts]
         reqs.append({"type": "close"})
-        req = urllib.request.Request(self.url, data=json.dumps({"requests": reqs}).encode(),
-                                     headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            res = json.loads(r.read())["results"]
+        res = self._post(json.dumps({"requests": reqs}).encode())
         out = []
         for item in res[:-1]:
             if item["type"] == "error":
@@ -106,10 +126,19 @@ class TursoDB:
         return out
 
     def execute(self, sql, params=()): return self._pipe([(sql, params)])[0]
+    def many(self, stmts): return self._pipe(stmts)
     def executescript(self, script):
         stmts = [(s.strip(), ()) for s in script.split(";") if s.strip()]
         if stmts: self._pipe(stmts)
     def commit(self): pass
+
+
+def db_many(stmts):
+    return db.many(stmts) if hasattr(db, "many") else [db.execute(s, p) for s, p in stmts]
+
+
+CFG_CACHE = {"day": None, "data": None}
+def clear_cache(): CFG_CACHE["data"] = None
 
 
 if TURSO_URL and TURSO_TOKEN:
@@ -224,10 +253,15 @@ def day_open(dt):
 
 
 def slots_for(dt, duration):
-    if not day_open(dt):
+    if dt.weekday() in CLOSED_WEEKDAYS:
         return []
-    busy = [(mins(r["time"]), mins(r["time"]) + (r["minutes"] or 30)) for r in db.execute(
-        "SELECT time,minutes FROM appointments WHERE date=? AND status!='iptal'", (dt.isoformat(),))]
+    r_blk, r_app = db_many([
+        ("SELECT 1 FROM blocked WHERE date=?", (dt.isoformat(),)),
+        ("SELECT time,minutes FROM appointments WHERE date=? AND status!='iptal'", (dt.isoformat(),)),
+    ])
+    if r_blk.fetchone():
+        return []
+    busy = [(mins(r["time"]), mins(r["time"]) + (r["minutes"] or 30)) for r in r_app]
     now, res, t = datetime.now(), [], OPEN_MIN
     while t + duration <= CLOSE_MIN:
         past = dt == now.date() and t <= now.hour * 60 + now.minute
@@ -335,16 +369,32 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/health":
             return self.send({"ok": True})
         if u.path == "/api/config":
+            today_str = date.today().isoformat()
+            if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == today_str:
+                return self.send(CFG_CACHE["data"])
+            r_blk, r_cnt, r_gal, r_rev = db_many([
+                ("SELECT date FROM blocked", ()),
+                ("SELECT COUNT(*) c, AVG(rating) a FROM reviews WHERE status='onay'", ()),
+                ("SELECT id,file,caption FROM gallery ORDER BY id DESC", ()),
+                ("SELECT name,rating,text,created FROM reviews WHERE status='onay' ORDER BY id DESC LIMIT 30", ()),
+            ])
+            blk_set = {r["date"] for r in r_blk}
             days = []
             for i in range(DAYS_AHEAD + 1):
                 d = date.today() + timedelta(days=i)
-                days.append({"date": d.isoformat(), "weekday": d.weekday(), "open": day_open(d)})
-            rv = db.execute("SELECT COUNT(*) c, AVG(rating) a FROM reviews WHERE status='onay'").fetchone()
-            return self.send({"brand": BRAND, "phone": PHONE, "services": SERVICES, "days": days, "districts": DISTRICTS,
-                              "open": hm(OPEN_MIN), "close": hm(CLOSE_MIN), "instagram": INSTAGRAM, "maps": MAPS,
-                              "loyalty": {"every": LOYALTY_EVERY, "percent": LOYALTY_PERCENT},
-                              "gallery": [dict(r) for r in db.execute("SELECT id,file,caption FROM gallery ORDER BY id DESC")],
-                              "reviews": reviews_public(), "rating": {"count": rv["c"], "avg": round(rv["a"] or 0, 1)}})
+                days.append({"date": d.isoformat(), "weekday": d.weekday(),
+                             "open": d.weekday() not in CLOSED_WEEKDAYS and d.isoformat() not in blk_set})
+            rv = r_cnt.fetchone()
+            revs = [dict(r) for r in r_rev]
+            for r in revs:
+                p = r["name"].split(); r["name"] = p[0] + (" " + p[-1][0] + "." if len(p) > 1 else "")
+            data = {"brand": BRAND, "phone": PHONE, "services": SERVICES, "days": days, "districts": DISTRICTS,
+                    "open": hm(OPEN_MIN), "close": hm(CLOSE_MIN), "instagram": INSTAGRAM, "maps": MAPS,
+                    "loyalty": {"every": LOYALTY_EVERY, "percent": LOYALTY_PERCENT},
+                    "gallery": [dict(r) for r in r_gal], "reviews": revs,
+                    "rating": {"count": rv["c"], "avg": round(rv["a"] or 0, 1)}}
+            CFG_CACHE["day"], CFG_CACHE["data"] = today_str, data
+            return self.send(data)
         if u.path == "/api/slots":
             dt = valid_date(q.get("date", [""])[0])
             svc = next((s for s in SERVICES if s["id"] == q.get("service", [""])[0]), SERVICES[0])
@@ -353,11 +403,15 @@ class H(BaseHTTPRequestHandler):
             return self.send(loyalty(q.get("phone", [""])[0]))
         if u.path == "/api/admin/list":
             if not self.authed(): return self.send({"error": "yetkisiz"}, 401)
-            rows = [dict(r) for r in db.execute("SELECT * FROM appointments ORDER BY date, time")]
-            return self.send({"appointments": rows, "blocked": [r["date"] for r in db.execute("SELECT date FROM blocked ORDER BY date")],
+            r_app, r_blk, r_gal, r_rev = db_many([
+                ("SELECT * FROM appointments ORDER BY date, time", ()),
+                ("SELECT date FROM blocked ORDER BY date", ()),
+                ("SELECT id,file,caption FROM gallery ORDER BY id DESC", ()),
+                ("SELECT * FROM reviews ORDER BY id DESC", ()),
+            ])
+            return self.send({"appointments": [dict(r) for r in r_app], "blocked": [r["date"] for r in r_blk],
                               "services": SERVICES, "districts": list(DISTRICTS), "settings": get_settings(),
-                              "gallery": [dict(r) for r in db.execute("SELECT id,file,caption FROM gallery ORDER BY id DESC")],
-                              "reviews": [dict(r) for r in db.execute("SELECT * FROM reviews ORDER BY id DESC")]})
+                              "gallery": [dict(r) for r in r_gal], "reviews": [dict(r) for r in r_rev]})
         if u.path == "/robots.txt":
             return self.raw(f"User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {SITE_URL}/sitemap.xml\n".encode(), "text/plain")
         if u.path == "/sitemap.xml":
@@ -446,12 +500,14 @@ class H(BaseHTTPRequestHandler):
                 else:
                     db.execute("DELETE FROM blocked WHERE date=?", (d.get("date"),))
                 db.commit()
+            clear_cache()
             return self.send({"ok": True})
         if u.path == "/api/admin/settings":
             try:
                 with LOCK:
                     apply_settings(d)
                     db.execute("INSERT OR REPLACE INTO settings VALUES('main',?)", (json.dumps(get_settings(), ensure_ascii=False),)); db.commit()
+                clear_cache()
             except Exception as e:
                 return self.send({"error": f"Geçersiz ayar: {e}"}, 400)
             return self.send({"ok": True})
@@ -466,6 +522,7 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 db.execute("INSERT INTO gallery(file,caption,data) VALUES(?,?,?)",
                            (fn, str(d.get("caption", ""))[:80], str(d.get("image", "")))); db.commit()
+            clear_cache()
             return self.send({"ok": True})
         if u.path == "/api/admin/gallery_del":
             r = db.execute("SELECT file FROM gallery WHERE id=?", (d.get("id"),)).fetchone()
@@ -474,6 +531,7 @@ class H(BaseHTTPRequestHandler):
                 except OSError: pass
                 with LOCK:
                     db.execute("DELETE FROM gallery WHERE id=?", (d.get("id"),)); db.commit()
+                clear_cache()
             return self.send({"ok": True})
         if u.path == "/api/admin/review":
             with LOCK:
@@ -482,6 +540,7 @@ class H(BaseHTTPRequestHandler):
                 else:
                     db.execute("DELETE FROM reviews WHERE id=?", (d.get("id"),))
                 db.commit()
+            clear_cache()
             return self.send({"ok": True})
         self.send({"error": "yok"}, 404)
 
