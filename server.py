@@ -27,16 +27,15 @@ SERVICES = [
     {"id": "bakim", "name": "Cilt Bakımı + Maske", "price": 500, "min": 60, "icon": "🧴", "desc": "Temizlik, peeling ve maske", "name_en": "Skin Care + Mask", "desc_en": "Cleansing, peeling and mask"},
     {"id": "damat", "name": "Damat Tıraşı", "price": 2500, "min": 120, "icon": "🤵", "desc": "Özel gün VIP paketi", "name_en": "Groom Package", "desc_en": "Special day VIP package"},
 ]
-# Merkez: Başakşehir / Kayabaşı. Ek ev ziyareti ücreti (₺), merkeze uzaklığa göre
+# Merkez: Başakşehir / Kayabaşı. Sadece İstanbul Avrupa Yakası (25 ilçe). Ek ev ziyareti ücreti (₺)
 _TIERS = {
     0: ["Başakşehir"],
     50: ["Arnavutköy", "Sultangazi", "Esenler", "Bağcılar", "Küçükçekmece", "Avcılar", "Esenyurt", "Bayrampaşa", "Gaziosmanpaşa", "Eyüpsultan", "Bahçelievler", "Beylikdüzü", "Büyükçekmece"],
     100: ["Güngören", "Bakırköy", "Zeytinburnu", "Fatih", "Kağıthane", "Şişli", "Beyoğlu", "Beşiktaş", "Sarıyer"],
-    150: ["Çatalca", "Silivri", "Üsküdar", "Kadıköy", "Ataşehir", "Ümraniye", "Çekmeköy", "Sancaktepe", "Maltepe", "Beykoz"],
-    200: ["Kartal", "Pendik", "Tuzla", "Sultanbeyli", "Şile", "Adalar"],
+    150: ["Çatalca", "Silivri"],
 }
 DISTRICTS = {d: f for f, ds in _TIERS.items() for d in ds}
-BRAND = "Doğuş Hair Designer"
+BRAND = "Doğuş Cut Studio"
 PHONE = "0543 649 19 50"
 INSTAGRAM = "https://instagram.com/doguscutstudio"
 MAPS = ""           # Google işletme profili / harita linki

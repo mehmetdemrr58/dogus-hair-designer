@@ -1,7 +1,7 @@
 {
-  "name": "Doğuş Hair Designer",
-  "short_name": "Doğuş Berber",
-  "description": "İstanbul içi evde berber - online randevu",
+  "name": "Doğuş Cut Studio",
+  "short_name": "Doğuş Cut Studio",
+  "description": "İstanbul Avrupa Yakası evde berber - online randevu",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0b0b",
