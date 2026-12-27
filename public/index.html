@@ -256,8 +256,7 @@ async function loadSlots(){slots=(await (await fetch(`/api/slots?date=${st.date}
 function side(){
   const s=svc(),p=st.persons;$('#side').innerHTML=`<h4>${T('sum')}</h4>
   <div class="r"><span>${T('service')}</span>${s?nm(s)+(p>1?' × '+p:''):'—'}</div><div class="r"><span>${T('dur')}</span>${s?(s.min*p)+' '+T('min'):'—'}</div>
-  <div class="r"><span>${T('date')}</span>${st.date?fmt(st.date)+(st.time?' · '+st.time:''):'—'}</div>
-  <div class="r"><span>${T('visit')}</span>${st.district?fee()+' ₺':'—'}</div>${disc?`<div class="r"><span>${T('disc')}</span>%${disc}</div>`:''}
+  <div class="r"><span>${T('date')}</span>${st.date?fmt(st.date)+(st.time?' · '+st.time:''):'—'}</div>${disc?`<div class="r"><span>${T('disc')}</span>%${disc}</div>`:''}
   <div class="r tot"><span>${T('total')}</span>${total()} ₺</div><p class="tip" style="margin-top:10px">${T('pay')}</p>`}
 function render(){
   side();const b=$('#book');
@@ -288,7 +287,7 @@ function render(){
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
     <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 10px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
     <select disabled><option selected>İstanbul (Avrupa Yakası)</option></select>
-    <select id="di" onchange="grab();st.mah='';render()"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k} (+${cfg.districts[k]} ₺)</option>`).join('')}</select>
+    <select id="di" onchange="grab();st.mah='';render()"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
     <select id="mh"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
     <input id="a" placeholder="${st.latlng?T('addr_gps'):T('addr')}" value="${st.street}">
     <select id="bt"><option value="">${T('btype')}</option>${B.map(x=>`<option ${st.btype==x?'selected':''}>${x}</option>`).join('')}</select>

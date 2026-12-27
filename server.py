@@ -27,13 +27,10 @@ SERVICES = [
     {"id": "bakim", "name": "Cilt Bakımı + Maske", "price": 500, "min": 60, "icon": "🧴", "desc": "Temizlik, peeling ve maske", "name_en": "Skin Care + Mask", "desc_en": "Cleansing, peeling and mask"},
     {"id": "damat", "name": "Damat Tıraşı", "price": 2500, "min": 120, "icon": "🤵", "desc": "Özel gün VIP paketi", "name_en": "Groom Package", "desc_en": "Special day VIP package"},
 ]
-# Merkez: Başakşehir / Kayabaşı. Hizmet verilen Avrupa Yakası ilçeleri (13 ilçe). Ek ev ziyareti ücreti (₺)
-_TIERS = {
-    0: ["Başakşehir"],
-    50: ["Sultangazi", "Küçükçekmece", "Avcılar", "Esenyurt", "Eyüpsultan", "Bahçelievler", "Beylikdüzü", "Büyükçekmece"],
-    100: ["Bakırköy", "Zeytinburnu", "Fatih", "Beşiktaş"],
-}
-DISTRICTS = {d: f for f, ds in _TIERS.items() for d in ds}
+# Merkez: Başakşehir / Kayabaşı. Hizmet verilen Avrupa Yakası ilçeleri (13 ilçe). Ev ziyareti ek ücreti YOK (0 ₺), sadece yol süresi hesaplanır
+_NEAR_60 = {"Başakşehir"}
+_DISTRICTS_LIST = ["Başakşehir", "Sultangazi", "Küçükçekmece", "Avcılar", "Esenyurt", "Eyüpsultan", "Bahçelievler", "Beylikdüzü", "Büyükçekmece", "Bakırköy", "Zeytinburnu", "Fatih", "Beşiktaş"]
+DISTRICTS = {d: 0 for d in _DISTRICTS_LIST}
 BRAND = "Doğuş Cut Studio"
 PHONE = "0543 649 19 50"
 INSTAGRAM = "https://instagram.com/doguscutstudio"
@@ -317,12 +314,8 @@ def day_open(dt):
 
 
 def travel_min(district):
-    if district not in DISTRICTS:
-        return 120
-    f = DISTRICTS[district]
-    if f == 0: return 60       # Başakşehir: 1 saat yol payı
-    if f <= 100: return 120    # Yakın/orta Avrupa: 2 saat yol payı
-    return 180                 # Uzak / Anadolu yakası: 3 saat yol payı
+    if district in _NEAR_60: return 60
+    return 120
 
 
 def slots_for(dt, svc_dur, district="", exclude_id=None):
