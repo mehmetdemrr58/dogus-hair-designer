@@ -12,7 +12,7 @@ from urllib.parse import urlparse, parse_qs
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "dogus123")   # <-- DEĞİŞTİRİN
 PORT = int(os.environ.get("PORT", 8000))
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")   # yayınlayınca alan adınız
-OPEN_MIN, CLOSE_MIN = 12 * 60, 19 * 60
+OPEN_MIN, CLOSE_MIN = 13 * 60, 19 * 60
 STEP = 60
 BLOCK_MINUTES = 180           # her randevu arası en az 3 saat (180 dk) ara
 DAYS_AHEAD = 21
