@@ -27,10 +27,10 @@ SERVICES = [
     {"id": "bakim", "name": "Cilt Bakımı + Maske", "price": 500, "min": 60, "icon": "🧴", "desc": "Temizlik, peeling ve maske", "name_en": "Skin Care + Mask", "desc_en": "Cleansing, peeling and mask"},
     {"id": "damat", "name": "Damat Tıraşı", "price": 2500, "min": 120, "icon": "🤵", "desc": "Özel gün VIP paketi", "name_en": "Groom Package", "desc_en": "Special day VIP package"},
 ]
-# Merkez: Başakşehir / Kayabaşı. Hizmet verilen Avrupa Yakası ilçeleri (14 ilçe). Ek ev ziyareti ücreti (₺)
+# Merkez: Başakşehir / Kayabaşı. Hizmet verilen Avrupa Yakası ilçeleri (13 ilçe). Ek ev ziyareti ücreti (₺)
 _TIERS = {
     0: ["Başakşehir"],
-    50: ["Sultangazi", "Esenler", "Küçükçekmece", "Avcılar", "Esenyurt", "Eyüpsultan", "Bahçelievler", "Beylikdüzü", "Büyükçekmece"],
+    50: ["Sultangazi", "Küçükçekmece", "Avcılar", "Esenyurt", "Eyüpsultan", "Bahçelievler", "Beylikdüzü", "Büyükçekmece"],
     100: ["Bakırköy", "Zeytinburnu", "Fatih", "Beşiktaş"],
 }
 DISTRICTS = {d: f for f, ds in _TIERS.items() for d in ds}
