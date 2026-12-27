@@ -284,20 +284,29 @@ def day_open(dt):
         "SELECT 1 FROM blocked WHERE date=?", (dt.isoformat(),)).fetchone()
 
 
-def slots_for(dt, duration, exclude_id=None):
+def travel_min(district):
+    if district not in DISTRICTS:
+        return 120
+    f = DISTRICTS[district]
+    if f == 0: return 60       # Başakşehir: 1 saat yol payı
+    if f <= 100: return 120    # Yakın/orta Avrupa: 2 saat yol payı
+    return 180                 # Uzak / Anadolu yakası: 3 saat yol payı
+
+
+def slots_for(dt, svc_dur, district="", exclude_id=None):
     if dt.weekday() in CLOSED_WEEKDAYS:
         return []
     r_blk, r_app = db_many([
         ("SELECT 1 FROM blocked WHERE date=?", (dt.isoformat(),)),
-        ("SELECT id,time,minutes FROM appointments WHERE date=? AND status!='iptal'", (dt.isoformat(),)),
+        ("SELECT id,time,minutes,district FROM appointments WHERE date=? AND status!='iptal'", (dt.isoformat(),)),
     ])
     if r_blk.fetchone():
         return []
-    busy = [(mins(r["time"]), mins(r["time"]) + max(r["minutes"] or 60, BLOCK_MINUTES))
+    busy = [(mins(r["time"]), mins(r["time"]) + (r["minutes"] or 60) + travel_min(r["district"] or ""))
             for r in r_app if exclude_id is None or r["id"] != exclude_id]
-    need = max(duration, BLOCK_MINUTES)
+    need = svc_dur + travel_min(district)
     now, res, t = now_tr(), [], OPEN_MIN
-    while t + duration <= CLOSE_MIN:
+    while t + svc_dur <= CLOSE_MIN:
         past = dt == now.date() and t <= now.hour * 60 + now.minute
         ok = not past and all(t + need <= b0 or t >= b1 for b0, b1 in busy)
         res.append({"time": hm(t), "available": ok})
@@ -340,7 +349,7 @@ def create_booking(d, admin=False):
                            (phone, today_tr().isoformat())).fetchone()["c"]
             if n >= MAX_ACTIVE_PER_PHONE:
                 return {"error": "Aktif randevu limitine ulaştınız. Lütfen bizi arayın."}, 429
-        if t not in [s["time"] for s in slots_for(dt, dur) if s["available"]]:
+        if t not in [s["time"] for s in slots_for(dt, dur, district) if s["available"]]:
             return {"error": "Bu saat dolu, lütfen başka bir saat seçin."}, 409
         total, fee, disc = price_for(svc, district, phone, persons)
         code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
@@ -446,7 +455,8 @@ class H(BaseHTTPRequestHandler):
             svc = next((s for s in SERVICES if s["id"] == q.get("service", [""])[0]), SERVICES[0])
             try: persons = min(5, max(1, int(q.get("persons", ["1"])[0])))
             except Exception: persons = 1
-            return self.send({"slots": slots_for(dt, svc["min"] * persons) if dt else []})
+            dist = q.get("district", [""])[0]
+            return self.send({"slots": slots_for(dt, svc["min"] * persons, dist) if dt else []})
         if u.path == "/api/loyalty":
             return self.send(loyalty(q.get("phone", [""])[0]))
         if u.path == "/api/admin/list":
@@ -536,7 +546,7 @@ class H(BaseHTTPRequestHandler):
                 a = db.execute("SELECT * FROM appointments WHERE id=?", (d.get("id"),)).fetchone()
                 if not a: return self.send({"error": "Randevu yok."}, 404)
                 if not d.get("force"):
-                    free = [s["time"] for s in slots_for(dt, a["minutes"] or 60, exclude_id=a["id"]) if s["available"]]
+                    free = [s["time"] for s in slots_for(dt, a["minutes"] or 60, a["district"] or "", exclude_id=a["id"]) if s["available"]]
                     if t not in free:
                         return self.send({"error": "Bu saat başka bir randevunun 3 saatlik aralığıyla çakışıyor."}, 409)
                 db.execute("UPDATE appointments SET date=?, time=?, reminded=0 WHERE id=?", (dt.isoformat(), t, a["id"])); db.commit()
