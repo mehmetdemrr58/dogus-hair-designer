@@ -186,7 +186,7 @@ def apply_settings(s):
             name = str(x.get("name", "")).strip()
             if not name: continue
             out.append({"id": str(x.get("id") or f"s{i}{secrets.token_hex(2)}"), "name": name[:60],
-                        "price": max(0, int(x.get("price", 0))), "min": max(30, int(x.get("min", 30)) // 30 * 30),
+                        "price": max(0, int(x.get("price", 0))), "min": max(5, int(x.get("min", 60))),
                         "icon": str(x.get("icon", "✂️"))[:4], "desc": str(x.get("desc", ""))[:120],
                         "name_en": str(x.get("name_en", ""))[:60], "desc_en": str(x.get("desc_en", ""))[:120]})
         if out: SERVICES = out
