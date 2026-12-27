@@ -350,6 +350,8 @@ def create_booking(d, admin=False):
         outside_ist = True
     if not (name and address and svc and dt and len(phone) >= 10 and district in DISTRICTS):
         return {"error": "Lütfen tüm alanları doğru doldurun."}, 400
+    if not admin and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return {"error": "Geçerli bir e-posta adresi girin."}, 400
     if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         return {"error": "E-posta adresi geçersiz."}, 400
     dur = svc["min"] * persons

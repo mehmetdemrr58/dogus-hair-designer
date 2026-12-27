@@ -168,9 +168,9 @@ lk_title:'Randevumu Sorgula',lk_code:'Randevu kodu (örn. A1B2C3)',lk_phone:'Tel
 live_n:n=>`Bugün ${n} boş saat var, yerini ayırt`,live_0:'Bugün dolu, yarın için randevu al',rev_cnt:(a,c)=>`★ ${a} (${c} yorum)`,
 loy:(e,p)=>`Her ${e}. randevunda %${p} indirim.`,
 st1:'1. Hizmet seçin',st2:'2. Gün ve saat',st3:'3. Bilgileriniz',st4:'4. Onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
-name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay/hatırlatma maili için, opsiyonel)',dist:'İstanbul ilçesi seçin *',addr:'Açık adres (mahalle, sokak, bina, kat, daire no) *',addr_gps:'Bina adı, kat ve daire no *',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
+name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay ve hatırlatma maili için) *',dist:'İstanbul ilçesi seçin *',addr:'Açık adres (mahalle, sokak, bina, kat, daire no) *',addr_gps:'Bina adı, kat ve daire no *',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
-e1:'Bir hizmet seçin.',e2:'İlçe, gün ve saat seçin.',e3:'Ad, geçerli telefon ve adres gerekli.',min:'dk',
+e1:'Bir hizmet seçin.',e2:'İlçe, gün ve saat seçin.',e3:'Ad, geçerli telefon, e-posta ve adres gerekli.',min:'dk',
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
@@ -188,9 +188,9 @@ lk_title:'My Booking',lk_code:'Booking code (e.g. A1B2C3)',lk_phone:'Your phone 
 live_n:n=>`${n} free slots today, reserve yours`,live_0:"Fully booked today, book for tomorrow",rev_cnt:(a,c)=>`★ ${a} (${c} reviews)`,
 loy:(e,p)=>`${p}% off on every ${e}th booking.`,
 st1:'1. Choose a service',st2:'2. Day & time',st3:'3. Your details',st4:'4. Confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
-name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder, optional)',dist:'Select Istanbul district *',addr:'Full address (neighborhood, street, building, floor, apt) *',addr_gps:'Building name, floor & apartment no *',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
+name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder) *',dist:'Select Istanbul district *',addr:'Full address (neighborhood, street, building, floor, apt) *',addr_gps:'Building name, floor & apartment no *',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
-e1:'Select a service.',e2:'Select district, day and time.',e3:'Name, valid phone and address required.',min:'min',
+e1:'Select a service.',e2:'Select district, day and time.',e3:'Name, valid phone, email and address required.',min:'min',
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
@@ -294,7 +294,7 @@ async function go(dir){
   if(dir<0){step--;return render()}
   if(step==1&&!st.service)err=T('e1');
   else if(step==2&&!(st.district&&st.date&&st.time))err=T('e2');
-  else if(step==3&&(!st.name||st.phone.replace(/\D/g,'').length<10||!st.address))err=T('e3');
+  else if(step==3&&(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.address))err=T('e3');
   if(err)return render();
   if(step==3){disc=0;loyMsg=''}
   if(step<4){step++;if(step==2&&st.date)await loadSlots();return render()}
