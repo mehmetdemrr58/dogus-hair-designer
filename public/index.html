@@ -90,7 +90,7 @@ footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;c
 </head>
 <body>
 <header id="hd">
-  <div class="logo">DOĞUŞ <b>HAIR DESIGNER</b></div>
+  <div class="logo">DOĞUŞ <b>HAIR DESIGNER</b><small data-i="logo_sub" style="display:block;font-size:.62rem;letter-spacing:2.5px;color:var(--muted);font-weight:500;line-height:1.2">İSTANBUL EVDE BERBER</small></div>
   <nav><a href="#hizmetler" data-i="n_services"></a><a href="#nasil" data-i="n_how"></a><a href="#galeri" id="ngal" style="display:none" data-i="n_gallery"></a><a onclick="openM()" data-i="n_lookup"></a><button class="lang" id="lang" onclick="setLang(LG=='tr'?'en':'tr')"></button><a href="#randevu" class="btn sm" data-i="n_book"></a></nav>
 </header>
 
@@ -156,7 +156,7 @@ footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;c
 
 <script>
 const TXT={
-tr:{n_services:'Hizmetler',n_how:'Nasıl Çalışır',n_gallery:'Galeri',n_lookup:'Randevumu Sorgula',n_book:'Randevu Al',
+tr:{logo_sub:'İSTANBUL EVDE BERBER',n_services:'Hizmetler',n_how:'Nasıl Çalışır',n_gallery:'Galeri',n_lookup:'Randevumu Sorgula',n_book:'Randevu Al',
 pill:'✦ İstanbul İçi Evde Berber ✦',h1:'Berbere gitme,<br><span class="gold">Doğuş sana gelsin.</span>',hero_p:'Sıra yok, trafik yok, zaman kaybı yok. Profesyonel saç ve sakal tasarımı salon kalitesinde, evinizin rahatlığında.',
 cta1:'Hemen Randevu Al →',cta2:'Hizmetleri Gör',sub_services:'Hizmetler',h2_services:'Size özel <span class="gold">bakım menüsü</span>',sub_how:'Süreç',h2_how:'3 adımda <span class="gold">kapında</span>',
 s1t:'Online randevu al',s1p:'Hizmeti, günü ve saati seç. Dolu saatler otomatik gizlenir, kodunu anında alırsın.',s2t:'Biz gelelim',s2p:'Seçtiğin saatte tüm ekipmanımızla adresinde oluruz.',s3t:'Rahatça tıraş ol',s3p:'Sterilize edilmiş ekipman, tek kullanımlık malzeme, salon kalitesi.',
@@ -176,7 +176,7 @@ loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
 open_h:(a,b)=>`Sadece İstanbul içi · 🕒 Her gün ${a} - ${b}`,
 ppl:'Kişi sayısı (aynı adres)',ppl_u:'kişi',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
-en:{n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
+en:{logo_sub:'ISTANBUL HOME BARBER',n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
 pill:'✦ Home Barber in Istanbul ✦',h1:'Skip the barbershop,<br><span class="gold">Doğuş comes to you.</span>',hero_p:'No queues, no traffic, no wasted time. Professional haircut and beard design with salon quality, at home.',
 cta1:'Book Now →',cta2:'See Services',sub_services:'Services',h2_services:'Your personal <span class="gold">grooming menu</span>',sub_how:'Process',h2_how:'<span class="gold">3 steps</span> to your door',
 s1t:'Book online',s1p:'Pick a service, day and time. Taken slots are hidden and you get your code instantly.',s2t:'We come to you',s2p:'We arrive at your address on time with all our equipment.',s3t:'Relax',s3p:'Sterilized tools, single-use materials, salon quality.',
