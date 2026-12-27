@@ -174,7 +174,8 @@ e1:'Bir hizmet seçin.',e2:'Gün ve saat seçin.',e3:'Ad, geçerli telefon, ilç
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
-open_h:(a,b)=>`Sadece İstanbul içi · 🕒 Her gün ${a} - ${b}`},
+open_h:(a,b)=>`Sadece İstanbul içi · 🕒 Her gün ${a} - ${b}`,
+ppl:'Kişi sayısı (aynı adres)',ppl_u:'kişi',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
 en:{n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
 pill:'✦ Home Barber in Istanbul ✦',h1:'Skip the barbershop,<br><span class="gold">Doğuş comes to you.</span>',hero_p:'No queues, no traffic, no wasted time. Professional haircut and beard design with salon quality, at home.',
 cta1:'Book Now →',cta2:'See Services',sub_services:'Services',h2_services:'Your personal <span class="gold">grooming menu</span>',sub_how:'Process',h2_how:'<span class="gold">3 steps</span> to your door',
@@ -193,14 +194,17 @@ e1:'Select a service.',e2:'Select day and time.',e3:'Name, valid phone, district
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
-open_h:(a,b)=>`Istanbul only · 🕒 Every day ${a} - ${b}`}};
+open_h:(a,b)=>`Istanbul only · 🕒 Every day ${a} - ${b}`,
+ppl:'People (same address)',ppl_u:'person',gps:'📍 Add current location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
+};
+// add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,step=1,st={service:null,date:null,time:null,name:'',phone:'',email:'',district:'',address:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,step=1,st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
-const total=()=>svc()?Math.round(svc().price*(100-disc)/100)+fee():0;
+const total=()=>svc()?svc().price*st.persons+fee():0;
 const wa=()=>cfg.phone.replace(/\D/g,'').replace(/^0/,'90');
 const nm=s=>LG=='en'&&s.name_en?s.name_en:s.name,ds=s=>LG=='en'&&s.desc_en?s.desc_en:s.desc;
 function renderSvc(){
@@ -242,10 +246,10 @@ function io(){
   addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>30));
 }
 async function pickDate(d){st.date=d;st.time=null;await loadSlots();render()}
-async function loadSlots(){slots=(await (await fetch(`/api/slots?date=${st.date}&service=${st.service}`)).json()).slots}
+async function loadSlots(){slots=(await (await fetch(`/api/slots?date=${st.date}&service=${st.service}&persons=${st.persons}`)).json()).slots}
 function side(){
-  const s=svc();$('#side').innerHTML=`<h4>${T('sum')}</h4>
-  <div class="r"><span>${T('service')}</span>${s?nm(s):'—'}</div><div class="r"><span>${T('dur')}</span>${s?s.min+' '+T('min'):'—'}</div>
+  const s=svc(),p=st.persons;$('#side').innerHTML=`<h4>${T('sum')}</h4>
+  <div class="r"><span>${T('service')}</span>${s?nm(s)+(p>1?' × '+p:''):'—'}</div><div class="r"><span>${T('dur')}</span>${s?(s.min*p)+' '+T('min'):'—'}</div>
   <div class="r"><span>${T('date')}</span>${st.date?fmt(st.date)+(st.time?' · '+st.time:''):'—'}</div>
   <div class="r"><span>${T('visit')}</span>${st.district?fee()+' ₺':'—'}</div>${disc?`<div class="r"><span>${T('disc')}</span>%${disc}</div>`:''}
   <div class="r tot"><span>${T('total')}</span>${total()} ₺</div><p class="tip" style="margin-top:10px">${T('pay')}</p>`}
@@ -259,19 +263,29 @@ function render(){
     <a class="btn sm ghost" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, randevu kodum '+done.code)}">${T('wa')}</a>
     <button class="btn sm ghost" onclick="location.reload()">${T('newb')}</button></div></div>`;return}
   let h=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
-  if(step==1)h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div>`).join('')}</div>`;
+  if(step==1)h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div>`).join('')}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;background:#0f0f0f;border:1px solid var(--line);border-radius:12px">
+      <span style="font-size:.93rem">${T('ppl')}</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn sm ghost" type="button" onclick="chgP(-1)">−</button><b>${st.persons} ${T('ppl_u')}</b><button class="btn sm ghost" type="button" onclick="chgP(1)">+</button>
+      </div>
+    </div>`;
   if(step==2){h+=`<h3>${T('st2')}</h3><div class="opts">${cfg.days.map(d=>{const x=new Date(d.date+'T00:00');return `<div class="opt ${!d.open?'off':''} ${st.date==d.date?'sel':''}" onclick="pickDate('${d.date}')"><small>${GUN[LG][d.weekday]}</small><b>${x.getDate()} ${AY[LG][x.getMonth()]}</b></div>`}).join('')}</div>`;
-    if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3><div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:10px">${T('full')}</p>`:''}`}
+    if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3><div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:12px">${T('full')}</p><a class="btn sm ghost" style="margin-top:8px" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, '+fmt(st.date)+' için acil randevu soracaktım.')}">${T('urgent')}</a>`:''}`}
   if(step==3)h+=`<h3>${T('st3')}</h3><div class="row2"><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}"></div>
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
     <select id="di"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k} (+${cfg.districts[k]} ₺)</option>`).join('')}</select>
-    <textarea id="a" rows="2" placeholder="${T('addr')}">${st.address}</textarea><input id="o" placeholder="${T('note')}" value="${st.note}">`;
+    <textarea id="a" rows="2" placeholder="${T('addr')}">${st.address}</textarea>
+    <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 12px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
+    <input id="o" placeholder="${T('note')}" value="${st.note}">`;
   if(step==4)h+=`<h3>${T('st4')}</h3>${loyMsg}<div class="side" style="position:static"><div class="r"><span>${T('name').replace(' *','')}</span>${st.name}</div><div class="r"><span>${T('phone').replace(' *','')}</span>${st.phone}</div><div class="r"><span>${T('dist').replace(' *','')}</span>${st.district}</div><div class="r"><span>${T('addr').split(' (')[0].replace(' *','')}</span><span style="color:var(--text);text-align:right">${st.address}</span></div><div class="r tot"><span>${T('total')}</span>${total()} ₺</div></div>`;
   h+=`<div class="err">${err}</div><div class="nav"><button class="btn ghost" ${step==1?'disabled':''} onclick="go(-1)">${T('back')}</button><button class="btn" id="nx" onclick="go(1)">${step==4?T('confirm'):T('next')}</button></div>`;
   b.innerHTML=h;
 }
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
+async function chgP(d){st.persons=Math.min(5,Math.max(1,st.persons+d));if(st.date){st.time=null;await loadSlots()}render()}
+function getLoc(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok')},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
 function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.district=$('#di').value;st.address=$('#a').value.trim();st.note=$('#o').value.trim()}
 async function go(dir){
   err='';if(step==3)grab();

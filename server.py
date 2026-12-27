@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS gallery(id INTEGER PRIMARY KEY AUTOINCREMENT, file TE
 CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY AUTOINCREMENT, appt_id INTEGER UNIQUE, name TEXT, rating INTEGER, text TEXT, status TEXT DEFAULT 'bekliyor', created TEXT);
 """)
 cols = {r["name"] for r in db.execute("PRAGMA table_info(appointments)").fetchall()}
-for c, t in [("code", "TEXT"), ("email", "TEXT"), ("district", "TEXT"), ("total", "INTEGER"), ("minutes", "INTEGER DEFAULT 30"), ("reminded", "INTEGER DEFAULT 0")]:
+for c, t in [("code", "TEXT"), ("email", "TEXT"), ("district", "TEXT"), ("total", "INTEGER"), ("minutes", "INTEGER DEFAULT 30"), ("reminded", "INTEGER DEFAULT 0"), ("latlng", "TEXT")]:
     if c not in cols:
         db.execute(f"ALTER TABLE appointments ADD COLUMN {c} {t}")
 gcols = {r["name"] for r in db.execute("PRAGMA table_info(gallery)").fetchall()}
@@ -284,16 +284,17 @@ def day_open(dt):
         "SELECT 1 FROM blocked WHERE date=?", (dt.isoformat(),)).fetchone()
 
 
-def slots_for(dt, duration):
+def slots_for(dt, duration, exclude_id=None):
     if dt.weekday() in CLOSED_WEEKDAYS:
         return []
     r_blk, r_app = db_many([
         ("SELECT 1 FROM blocked WHERE date=?", (dt.isoformat(),)),
-        ("SELECT time,minutes FROM appointments WHERE date=? AND status!='iptal'", (dt.isoformat(),)),
+        ("SELECT id,time,minutes FROM appointments WHERE date=? AND status!='iptal'", (dt.isoformat(),)),
     ])
     if r_blk.fetchone():
         return []
-    busy = [(mins(r["time"]), mins(r["time"]) + max(r["minutes"] or 30, BLOCK_MINUTES)) for r in r_app]
+    busy = [(mins(r["time"]), mins(r["time"]) + max(r["minutes"] or 60, BLOCK_MINUTES))
+            for r in r_app if exclude_id is None or r["id"] != exclude_id]
     need = max(duration, BLOCK_MINUTES)
     now, res, t = now_tr(), [], OPEN_MIN
     while t + duration <= CLOSE_MIN:
@@ -311,10 +312,10 @@ def loyalty(phone):
             "percent": LOYALTY_PERCENT, "left": LOYALTY_EVERY - ((n + 1) % LOYALTY_EVERY or LOYALTY_EVERY)}
 
 
-def price_for(svc, district, phone):
+def price_for(svc, district, phone, persons=1):
     fee = DISTRICTS.get(district, 0)
     disc = 0  # indirim yok
-    return round(svc["price"] * (100 - disc) / 100) + fee, fee, disc
+    return round(svc["price"] * persons * (100 - disc) / 100) + fee, fee, disc
 
 
 def create_booking(d, admin=False):
@@ -323,36 +324,43 @@ def create_booking(d, admin=False):
     district = d.get("district", "")
     svc = next((s for s in SERVICES if s["id"] == d.get("service")), None)
     dt, t = valid_date(str(d.get("date", ""))), str(d.get("time", ""))
+    try: persons = min(5, max(1, int(d.get("persons", 1) or 1)))
+    except Exception: persons = 1
+    latlng = str(d.get("latlng", "")).strip()[:40]
+    if latlng and not re.match(r"^-?\d+\.\d+,-?\d+\.\d+$", latlng): latlng = ""
     if not (name and address and svc and dt and len(phone) >= 10 and district in DISTRICTS):
         return {"error": "Lütfen tüm alanları doğru doldurun."}, 400
     if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         return {"error": "E-posta adresi geçersiz."}, 400
+    dur = svc["min"] * persons
+    svc_label = svc["name"] + (f" ({persons} kişi)" if persons > 1 else "")
     with LOCK:
         if not admin:
             n = db.execute("SELECT COUNT(*) c FROM appointments WHERE phone=? AND status IN('bekliyor','onaylandi') AND date>=?",
                            (phone, today_tr().isoformat())).fetchone()["c"]
             if n >= MAX_ACTIVE_PER_PHONE:
                 return {"error": "Aktif randevu limitine ulaştınız. Lütfen bizi arayın."}, 429
-        if t not in [s["time"] for s in slots_for(dt, svc["min"]) if s["available"]]:
+        if t not in [s["time"] for s in slots_for(dt, dur) if s["available"]]:
             return {"error": "Bu saat dolu, lütfen başka bir saat seçin."}, 409
-        total, fee, disc = price_for(svc, district, phone)
+        total, fee, disc = price_for(svc, district, phone, persons)
         code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
         cur = db.execute(
-            "INSERT INTO appointments(name,phone,address,service,date,time,note,created,code,email,district,total,minutes,status)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (name, phone, address, svc["name"], dt.isoformat(), t, str(d.get("note", ""))[:300],
-             now_tr().isoformat(timespec="seconds"), code, email, district, total, svc["min"],
-             "onaylandi" if admin else "bekliyor"))
+            "INSERT INTO appointments(name,phone,address,service,date,time,note,created,code,email,district,total,minutes,status,latlng)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (name, phone, address, svc_label, dt.isoformat(), t, str(d.get("note", ""))[:300],
+             now_tr().isoformat(timespec="seconds"), code, email, district, total, dur,
+             "onaylandi" if admin else "bekliyor", latlng))
         db.commit()
-    info = (f"Randevu kodu: {code}\nHizmet: {svc['name']} ({svc['min']} dk)\nTarih: {fdate(dt.isoformat())} {t}\n"
-            f"İlçe: {district}\nAdres: {address}\nToplam: {total} ₺ (ev ziyareti {fee} ₺{', sadakat indirimi %' + str(disc) if disc else ''})\n")
+    loc_line = f"Konum: https://www.google.com/maps?q={latlng}\n" if latlng else ""
+    info = (f"Randevu kodu: {code}\nHizmet: {svc_label} ({dur} dk)\nTarih: {fdate(dt.isoformat())} {t}\n"
+            f"İlçe: {district}\nAdres: {address}\n{loc_line}Toplam: {total} ₺ (ev ziyareti {fee} ₺)\n")
     send_mail(NOTIFY_EMAIL, f"Yeni randevu: {fdate(dt.isoformat())} {t} - {name}",
               f"Yeni randevu (#{cur.lastrowid})\n\nAd: {name}\nTelefon: {phone}\nE-posta: {email}\n{info}Not: {d.get('note', '')}\n")
     send_mail(email, f"{BRAND} - Randevunuz alındı",
               f"Merhaba {name},\n\nRandevu talebiniz alındı, kısa süre içinde onaylanacak.\n\n{info}\n"
               f"Değişiklik/iptal için {SITE_URL} adresindeki 'Randevumu Sorgula' bölümünü veya {PHONE} numarasını kullanabilirsiniz.\n\n{BRAND}")
-    return {"ok": True, "id": cur.lastrowid, "code": code, "service": svc["name"], "date": dt.isoformat(),
-            "time": t, "minutes": svc["min"], "total": total, "discount": disc}, 200
+    return {"ok": True, "id": cur.lastrowid, "code": code, "service": svc_label, "date": dt.isoformat(),
+            "time": t, "minutes": dur, "total": total, "discount": disc, "persons": persons}, 200
 
 
 def find(code, phone):
@@ -436,7 +444,9 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/slots":
             dt = valid_date(q.get("date", [""])[0])
             svc = next((s for s in SERVICES if s["id"] == q.get("service", [""])[0]), SERVICES[0])
-            return self.send({"slots": slots_for(dt, svc["min"]) if dt else []})
+            try: persons = min(5, max(1, int(q.get("persons", ["1"])[0])))
+            except Exception: persons = 1
+            return self.send({"slots": slots_for(dt, svc["min"] * persons) if dt else []})
         if u.path == "/api/loyalty":
             return self.send(loyalty(q.get("phone", [""])[0]))
         if u.path == "/api/admin/list":
@@ -518,6 +528,22 @@ class H(BaseHTTPRequestHandler):
             return self.send({"ok": ok, "msg": msg}, 200 if ok else 500)
         if u.path == "/api/admin/add":
             r, c = create_booking(d, admin=True); return self.send(r, c)
+        if u.path == "/api/admin/reschedule":
+            dt, t = valid_date(str(d.get("date", ""))), str(d.get("time", ""))
+            if not (dt and re.match(r"^\d{2}:\d{2}$", t)):
+                return self.send({"error": "Geçerli tarih ve saat girin."}, 400)
+            with LOCK:
+                a = db.execute("SELECT * FROM appointments WHERE id=?", (d.get("id"),)).fetchone()
+                if not a: return self.send({"error": "Randevu yok."}, 404)
+                if not d.get("force"):
+                    free = [s["time"] for s in slots_for(dt, a["minutes"] or 60, exclude_id=a["id"]) if s["available"]]
+                    if t not in free:
+                        return self.send({"error": "Bu saat başka bir randevunun 3 saatlik aralığıyla çakışıyor."}, 409)
+                db.execute("UPDATE appointments SET date=?, time=?, reminded=0 WHERE id=?", (dt.isoformat(), t, a["id"])); db.commit()
+            if a["email"]:
+                send_mail(a["email"], f"{BRAND} - Randevu saatiniz güncellendi",
+                          f"Merhaba {a['name']},\n\n{a['service']} randevunuz {fdate(dt.isoformat())} saat {t} olarak güncellenmiştir.\n\n{BRAND}\n{PHONE}")
+            return self.send({"ok": True})
         if u.path == "/api/admin/status":
             if d.get("status") not in ("bekliyor", "onaylandi", "iptal", "tamamlandi"):
                 return self.send({"error": "geçersiz"}, 400)
