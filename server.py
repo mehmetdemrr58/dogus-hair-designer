@@ -2,7 +2,7 @@
 Çalıştır:  python server.py   ->  http://localhost:8000   Yönetim: /admin.html
 """
 import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time, gzip, hashlib
-import http.client, urllib.parse
+import http.client, urllib.parse, urllib.request
 from email.message import EmailMessage
 from datetime import datetime, timedelta, date, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -140,7 +140,30 @@ def db_many(stmts):
 
 CFG_CACHE = {"day": None, "data": None}
 LIVE_CACHE = {"ts": 0, "n": None}
+STREET_CACHE = {}
 def clear_cache(): CFG_CACHE["data"] = None; LIVE_CACHE["ts"] = 0
+
+
+def streets_for(district, mah):
+    key = (district, mah)
+    if key in STREET_CACHE:
+        return STREET_CACHE[key]
+    if district not in DISTRICTS or not mah:
+        return []
+    try:
+        d_esc = re.sub(r'["\\]', "", district)
+        m_esc = re.sub(r'["\\^$.*+?()[\]{}|]', "", mah.split()[0])
+        q = f'[out:json][timeout:10];area[name="{d_esc}"]->.d;area[name~"^{m_esc}"]->.m;way(area.d)(area.m)[highway][name];out tags;'
+        req = urllib.request.Request("https://overpass-api.de/api/interpreter",
+                                     data=urllib.parse.urlencode({"data": q}).encode(),
+                                     headers={"User-Agent": "DogusCutStudio/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            els = json.loads(r.read()).get("elements", [])
+        names = sorted({e["tags"]["name"] for e in els if "name" in e.get("tags", {})})
+        STREET_CACHE[key] = names
+        return names
+    except Exception:
+        return []
 
 
 if TURSO_URL and TURSO_TOKEN:
@@ -433,21 +456,42 @@ def reviews_public():
 
 
 def build_config():
-    today_str = today_tr().isoformat()
-    if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == today_str:
+    now = now_tr()
+    today_str = now.date().isoformat()
+    skip_today = (now.hour * 60 + now.minute) >= CLOSE_MIN - 60
+    ckey = f"{today_str}:{int(skip_today)}"
+    if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == ckey:
         return CFG_CACHE["data"]
-    r_blk, r_cnt, r_gal, r_rev = db_many([
+    r_blk, r_cnt, r_gal, r_rev, r_app = db_many([
         ("SELECT date FROM blocked", ()),
         ("SELECT COUNT(*) c, AVG(rating) a FROM reviews WHERE status='onay'", ()),
         ("SELECT id,file,caption FROM gallery ORDER BY id DESC", ()),
         ("SELECT name,rating,text,created FROM reviews WHERE status='onay' ORDER BY id DESC LIMIT 30", ()),
+        ("SELECT date,time,minutes,district FROM appointments WHERE status!='iptal' AND date>=?", (today_str,)),
     ])
     blk_set = {r["date"] for r in r_blk}
+    by_day = {}
+    for r in r_app:
+        by_day.setdefault(r["date"], []).append((mins(r["time"]), mins(r["time"]) + (r["minutes"] or 60) + travel_min(r["district"] or "")))
     days = []
-    for i in range(DAYS_AHEAD + 1):
-        d = today_tr() + timedelta(days=i)
-        days.append({"date": d.isoformat(), "weekday": d.weekday(),
-                     "open": d.weekday() not in CLOSED_WEEKDAYS and d.isoformat() not in blk_set})
+    start_i = 1 if skip_today else 0
+    for i in range(start_i, DAYS_AHEAD + 1):
+        d = now.date() + timedelta(days=i)
+        ds = d.isoformat()
+        is_open = d.weekday() not in CLOSED_WEEKDAYS and ds not in blk_set
+        is_full = False
+        if is_open:
+            busy = by_day.get(ds, [])
+            svc_dur = SERVICES[0]["min"]
+            need = svc_dur + 60  # en kısa (Başakşehir) bile sığmıyorsa gün tamamen doludur
+            t, any_free = OPEN_MIN, False
+            while t + svc_dur <= CLOSE_MIN:
+                past = (d == now.date()) and (t <= now.hour * 60 + now.minute)
+                if not past and all(t + need <= b0 or t >= b1 for b0, b1 in busy):
+                    any_free = True; break
+                t += STEP
+            is_full = not any_free
+        days.append({"date": ds, "weekday": d.weekday(), "open": is_open, "full": is_full})
     rv = r_cnt.fetchone()
     revs = [dict(r) for r in r_rev]
     for r in revs:
@@ -457,7 +501,7 @@ def build_config():
             "loyalty": {"every": LOYALTY_EVERY, "percent": LOYALTY_PERCENT},
             "gallery": [dict(r) for r in r_gal], "reviews": revs,
             "rating": {"count": rv["c"], "avg": round(rv["a"] or 0, 1)}}
-    CFG_CACHE["day"], CFG_CACHE["data"] = today_str, data
+    CFG_CACHE["day"], CFG_CACHE["data"] = ckey, data
     return data
 
 
@@ -466,7 +510,7 @@ def live_today_count(cfg):
     if LIVE_CACHE["n"] is not None and now_ts - LIVE_CACHE["ts"] < 30:
         return LIVE_CACHE["n"]
     t0 = cfg["days"][0]
-    n = sum(1 for s in slots_for(today_tr(), SERVICES[0]["min"]) if s["available"]) if t0["open"] else 0
+    n = sum(1 for s in slots_for(date.fromisoformat(t0["date"]), SERVICES[0]["min"]) if s["available"]) if (t0["open"] and t0["date"] == today_tr().isoformat()) else 0
     LIVE_CACHE["ts"], LIVE_CACHE["n"] = now_ts, n
     return n
 
@@ -522,6 +566,8 @@ class H(BaseHTTPRequestHandler):
             except Exception: persons = 1
             dist = q.get("district", [""])[0]
             return self.send({"slots": slots_for(dt, svc["min"] * persons, dist) if dt else []})
+        if u.path == "/api/streets":
+            return self.send({"streets": streets_for(q.get("district", [""])[0], q.get("mah", [""])[0])})
         if u.path == "/api/loyalty":
             return self.send(loyalty(q.get("phone", [""])[0]))
         if u.path == "/api/admin/list":
