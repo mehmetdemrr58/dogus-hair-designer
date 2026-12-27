@@ -82,10 +82,11 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold)}
 footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;color:var(--muted)}footer b{color:var(--text)}.soc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
 .soc a{border:1px solid var(--line);border-radius:30px;padding:8px 16px;color:var(--text);white-space:nowrap;font-size:.92rem}.soc a:hover{border-color:var(--gold);color:var(--gold)}
 .wa{position:fixed;right:18px;bottom:84px;background:#25d366;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 4px 14px #0008;z-index:40}
-.mcta{display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#0b0b0bf0;border-top:1px solid var(--line);z-index:39;gap:8px;grid-template-columns:1fr 1.3fr}.mcta a,.mcta button{display:block;text-align:center;width:100%;padding:12px 10px;font-size:.95rem}
+.mcta{display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#0b0b0bf0;border-top:1px solid var(--line);z-index:39;gap:8px;grid-template-columns:1fr 1fr}.mcta a,.mcta button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;padding:12px 8px;font-size:.88rem;white-space:nowrap}
 .rv{opacity:0;transform:translateY(30px);transition:.7s}.rv.in{opacity:1;transform:none}
 @media(max-width:860px){.hero .in{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.cta,.live{justify-content:center}.scissor{display:none}
- .bwrap{grid-template-columns:1fr}.side{position:static;order:-1}nav{gap:10px}nav a:not(.btn){display:none}.mcta{display:grid}.row2{grid-template-columns:1fr}footer{padding-bottom:110px}}
+ .logo{font-size:.9rem;letter-spacing:1px;white-space:nowrap}.logo small{font-size:.55rem!important;letter-spacing:1.8px!important}
+ .bwrap{grid-template-columns:1fr}.side{position:static;order:-1}nav{gap:8px}nav a:not(.btn){display:none}.mcta{display:grid}.row2{grid-template-columns:1fr}footer{padding-bottom:110px}}
 </style>
 </head>
 <body>
@@ -174,7 +175,7 @@ e1:'Bir hizmet seçin.',e2:'İlçe, gün ve saat seçin.',e3:'Ad, geçerli telef
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
-open_h:(a,b)=>`Sadece İstanbul içi · 🕒 Her gün ${a} - ${b}`,
+open_h:(a,b)=>`Sadece İstanbul içi · <span style="white-space:nowrap">🕒 Her gün ${a} - ${b}</span>`,
 ppl:'Kişi sayısı (aynı adres)',ppl_u:'kişi',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
 en:{logo_sub:'ISTANBUL HOME BARBER',n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
 pill:'✦ Home Barber in Istanbul ✦',h1:'Skip the barbershop,<br><span class="gold">Doğuş comes to you.</span>',hero_p:'No queues, no traffic, no wasted time. Professional haircut and beard design with salon quality, at home.',
@@ -194,7 +195,7 @@ e1:'Select a service.',e2:'Select district, day and time.',e3:'Name, valid phone
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
-open_h:(a,b)=>`Istanbul only · 🕒 Every day ${a} - ${b}`,
+open_h:(a,b)=>`Istanbul only · <span style="white-space:nowrap">🕒 Every day ${a} - ${b}</span>`,
 ppl:'People (same address)',ppl_u:'person',gps:'📍 Add current location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
 };
 // add missing tr keys below
