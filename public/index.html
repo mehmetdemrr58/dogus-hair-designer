@@ -225,14 +225,14 @@ function applyLang(){
 function setLang(l){LG=l;localStorage.lg=l;applyLang()}
 
 async function init(){
-  cfg=await (await fetch('/api/config')).json();
+  if(window.__BOOT__){cfg=window.__BOOT__.cfg;liveN=window.__BOOT__.liveN}
+  else{cfg=await (await fetch('/api/config')).json();const t0=cfg.days[0];if(t0.open){const r=await (await fetch('/api/slots?date='+t0.date)).json();liveN=r.slots.filter(s=>s.available).length}else liveN=0}
   $('#svcGrid').innerHTML=cfg.services.map(s=>`<div class="card"><div class="ic">${s.icon}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="pr">${s.price} ₺<span>${s.min} ${T('min')}</span></div></div>`).join('');
   $('#mq').innerHTML=Array(2).fill(cfg.services.map(s=>`${s.icon} ${s.name}`).join(' &nbsp;•&nbsp; ')+' &nbsp;•&nbsp; Istanbul &nbsp;•&nbsp; ').join('');
   $('#ph').textContent='📞 '+cfg.phone;$('#wa').href='https://wa.me/'+wa();
   let soc='';if(cfg.instagram)soc+=`<a href="${cfg.instagram}" target="_blank" rel="noopener">📸 Instagram</a>`;if(cfg.maps)soc+=`<a href="${cfg.maps}" target="_blank" rel="noopener">🗺️ Google Maps</a>`;soc+=`<a href="tel:${cfg.phone.replace(/\s/g,'')}">📞 ${cfg.phone}</a>`;$('#soc').innerHTML=soc;
   if(cfg.gallery.length){$('#galeri').style.display='';$('#ngal').style.display='';$('#gal').innerHTML=cfg.gallery.map(g=>`<figure onclick="lbi.src='/uploads/${g.file}';lb.classList.add('on')"><img loading="lazy" src="/uploads/${g.file}" alt="${g.caption||'Doğuş Hair Designer'}">${g.caption?`<figcaption>${g.caption}</figcaption>`:''}</figure>`).join('')}
   if(cfg.reviews.length){$('#yorumlar').style.display='';$('#revGrid').innerHTML=cfg.reviews.map(r=>`<div class="card"><div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>${r.text?`<p>"${r.text.replace(/</g,'&lt;')}"</p>`:''}<small>— ${r.name.replace(/</g,'&lt;')}</small></div>`).join('')}
-  const t0=cfg.days[0];if(t0.open){const r=await (await fetch('/api/slots?date='+t0.date)).json();liveN=r.slots.filter(s=>s.available).length}else liveN=0;
   ld();applyLang();io();
 }
 function ld(){const j={"@context":"https://schema.org","@type":"HairSalon",name:cfg.brand,telephone:cfg.phone,areaServed:{"@type":"City",name:"İstanbul"},priceRange:"₺₺",

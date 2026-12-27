@@ -1,7 +1,7 @@
 """Doğuş Hair Designer - Randevu sistemi v3 (sadece Python, ek kurulum yok)
 Çalıştır:  python server.py   ->  http://localhost:8000   Yönetim: /admin.html
 """
-import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time
+import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time, gzip
 import http.client
 from email.message import EmailMessage
 from datetime import datetime, timedelta, date, timezone
@@ -141,7 +141,8 @@ def db_many(stmts):
 
 
 CFG_CACHE = {"day": None, "data": None}
-def clear_cache(): CFG_CACHE["data"] = None
+LIVE_CACHE = {"ts": 0, "n": None}
+def clear_cache(): CFG_CACHE["data"] = None; LIVE_CACHE["ts"] = 0
 
 
 if TURSO_URL and TURSO_TOKEN:
@@ -360,6 +361,7 @@ def create_booking(d, admin=False):
              now_tr().isoformat(timespec="seconds"), code, email, district, total, dur,
              "onaylandi" if admin else "bekliyor", latlng))
         db.commit()
+    clear_cache()
     loc_line = f"Konum: https://www.google.com/maps?q={latlng}\n" if latlng else ""
     info = (f"Randevu kodu: {code}\nHizmet: {svc_label} ({dur} dk)\nTarih: {fdate(dt.isoformat())} {t}\n"
             f"İlçe: {district}\nAdres: {address}\n{loc_line}Toplam: {total} ₺ (ev ziyareti {fee} ₺)\n")
@@ -384,23 +386,65 @@ def reviews_public():
     return rows
 
 
+def build_config():
+    today_str = today_tr().isoformat()
+    if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == today_str:
+        return CFG_CACHE["data"]
+    r_blk, r_cnt, r_gal, r_rev = db_many([
+        ("SELECT date FROM blocked", ()),
+        ("SELECT COUNT(*) c, AVG(rating) a FROM reviews WHERE status='onay'", ()),
+        ("SELECT id,file,caption FROM gallery ORDER BY id DESC", ()),
+        ("SELECT name,rating,text,created FROM reviews WHERE status='onay' ORDER BY id DESC LIMIT 30", ()),
+    ])
+    blk_set = {r["date"] for r in r_blk}
+    days = []
+    for i in range(DAYS_AHEAD + 1):
+        d = today_tr() + timedelta(days=i)
+        days.append({"date": d.isoformat(), "weekday": d.weekday(),
+                     "open": d.weekday() not in CLOSED_WEEKDAYS and d.isoformat() not in blk_set})
+    rv = r_cnt.fetchone()
+    revs = [dict(r) for r in r_rev]
+    for r in revs:
+        p = r["name"].split(); r["name"] = p[0] + (" " + p[-1][0] + "." if len(p) > 1 else "")
+    data = {"brand": BRAND, "phone": PHONE, "services": SERVICES, "days": days, "districts": DISTRICTS,
+            "open": hm(OPEN_MIN), "close": hm(CLOSE_MIN), "instagram": INSTAGRAM, "maps": MAPS,
+            "loyalty": {"every": LOYALTY_EVERY, "percent": LOYALTY_PERCENT},
+            "gallery": [dict(r) for r in r_gal], "reviews": revs,
+            "rating": {"count": rv["c"], "avg": round(rv["a"] or 0, 1)}}
+    CFG_CACHE["day"], CFG_CACHE["data"] = today_str, data
+    return data
+
+
+def live_today_count(cfg):
+    now_ts = time.time()
+    if LIVE_CACHE["n"] is not None and now_ts - LIVE_CACHE["ts"] < 30:
+        return LIVE_CACHE["n"]
+    t0 = cfg["days"][0]
+    n = sum(1 for s in slots_for(today_tr(), SERVICES[0]["min"]) if s["available"]) if t0["open"] else 0
+    LIVE_CACHE["ts"], LIVE_CACHE["n"] = now_ts, n
+    return n
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
-    def send(self, obj, code=200):
-        b = json.dumps(obj, ensure_ascii=False).encode()
+    def _out(self, data, ctype, code=200, cache=None):
+        gz = "gzip" in self.headers.get("Accept-Encoding", "") and len(data) > 512
+        if gz:
+            data = gzip.compress(data, compresslevel=6)
         self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(b)))
-        self.end_headers()
-        self.wfile.write(b)
-
-    def raw(self, data, ctype):
-        self.send_response(200)
         self.send_header("Content-Type", ctype)
+        if gz: self.send_header("Content-Encoding", "gzip")
+        if cache: self.send_header("Cache-Control", cache)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def send(self, obj, code=200):
+        self._out(json.dumps(obj, ensure_ascii=False).encode(), "application/json; charset=utf-8", code)
+
+    def raw(self, data, ctype, cache=None):
+        self._out(data, ctype, 200, cache)
 
     def body(self):
         n = int(self.headers.get("Content-Length", 0))
@@ -424,32 +468,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/health":
             return self.send({"ok": True})
         if u.path == "/api/config":
-            today_str = today_tr().isoformat()
-            if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == today_str:
-                return self.send(CFG_CACHE["data"])
-            r_blk, r_cnt, r_gal, r_rev = db_many([
-                ("SELECT date FROM blocked", ()),
-                ("SELECT COUNT(*) c, AVG(rating) a FROM reviews WHERE status='onay'", ()),
-                ("SELECT id,file,caption FROM gallery ORDER BY id DESC", ()),
-                ("SELECT name,rating,text,created FROM reviews WHERE status='onay' ORDER BY id DESC LIMIT 30", ()),
-            ])
-            blk_set = {r["date"] for r in r_blk}
-            days = []
-            for i in range(DAYS_AHEAD + 1):
-                d = today_tr() + timedelta(days=i)
-                days.append({"date": d.isoformat(), "weekday": d.weekday(),
-                             "open": d.weekday() not in CLOSED_WEEKDAYS and d.isoformat() not in blk_set})
-            rv = r_cnt.fetchone()
-            revs = [dict(r) for r in r_rev]
-            for r in revs:
-                p = r["name"].split(); r["name"] = p[0] + (" " + p[-1][0] + "." if len(p) > 1 else "")
-            data = {"brand": BRAND, "phone": PHONE, "services": SERVICES, "days": days, "districts": DISTRICTS,
-                    "open": hm(OPEN_MIN), "close": hm(CLOSE_MIN), "instagram": INSTAGRAM, "maps": MAPS,
-                    "loyalty": {"every": LOYALTY_EVERY, "percent": LOYALTY_PERCENT},
-                    "gallery": [dict(r) for r in r_gal], "reviews": revs,
-                    "rating": {"count": rv["c"], "avg": round(rv["a"] or 0, 1)}}
-            CFG_CACHE["day"], CFG_CACHE["data"] = today_str, data
-            return self.send(data)
+            return self.send(build_config())
         if u.path == "/api/slots":
             dt = valid_date(q.get("date", [""])[0])
             svc = next((s for s in SERVICES if s["id"] == q.get("service", [""])[0]), SERVICES[0])
@@ -488,7 +507,13 @@ class H(BaseHTTPRequestHandler):
         f = os.path.normpath(os.path.join(PUBLIC, p))
         if not f.startswith(PUBLIC) or not os.path.isfile(f):
             self.send_response(404); self.end_headers(); return
-        self.raw(open(f, "rb").read(), (mimetypes.guess_type(f)[0] or "text/plain") + "; charset=utf-8")
+        data = open(f, "rb").read()
+        if p == "index.html":
+            cfg = build_config()
+            boot = json.dumps({"cfg": cfg, "liveN": live_today_count(cfg)}, ensure_ascii=False).encode()
+            data = data.replace(b"<script>", b"<script>window.__BOOT__=" + boot + b";</script><script>", 1)
+            return self.raw(data, "text/html; charset=utf-8")
+        self.raw(data, (mimetypes.guess_type(f)[0] or "text/plain") + "; charset=utf-8", "public, max-age=3600")
 
     def do_POST(self):
         u, d = urlparse(self.path), self.body()
@@ -522,6 +547,7 @@ class H(BaseHTTPRequestHandler):
             if a["status"] in ("iptal", "tamamlandi"): return self.send({"error": "Bu randevu zaten kapalı."}, 400)
             with LOCK:
                 db.execute("UPDATE appointments SET status='iptal' WHERE id=?", (a["id"],)); db.commit()
+            clear_cache()
             send_mail(NOTIFY_EMAIL, f"İPTAL: {fdate(a['date'])} {a['time']} - {a['name']}",
                       f"{a['name']} ({a['phone']}) randevusunu iptal etti.\n{a['service']} - {fdate(a['date'])} {a['time']}")
             return self.send({"ok": True})
@@ -550,6 +576,7 @@ class H(BaseHTTPRequestHandler):
                     if t not in free:
                         return self.send({"error": "Bu saat başka bir randevunun 3 saatlik aralığıyla çakışıyor."}, 409)
                 db.execute("UPDATE appointments SET date=?, time=?, reminded=0 WHERE id=?", (dt.isoformat(), t, a["id"])); db.commit()
+            clear_cache()
             if a["email"]:
                 send_mail(a["email"], f"{BRAND} - Randevu saatiniz güncellendi",
                           f"Merhaba {a['name']},\n\n{a['service']} randevunuz {fdate(dt.isoformat())} saat {t} olarak güncellenmiştir.\n\n{BRAND}\n{PHONE}")
@@ -623,6 +650,7 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    threading.Thread(target=lambda: live_today_count(build_config()), daemon=True).start()
     threading.Thread(target=reminder_loop, daemon=True).start()
     print(f"{BRAND}: http://localhost:{PORT} | Yönetim: /admin.html | DB: {'Turso' if TURSO_URL else 'SQLite'} | E-posta: {'AÇIK' if SMTP_PASS else 'KAPALI'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
