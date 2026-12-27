@@ -282,15 +282,15 @@ function render(){
     const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:20},(_,i)=>(i+1)+'. Kat')];
     const A=['Müstakil',...Array.from({length:60},(_,i)=>'Daire '+(i+1))];
     const ms=MAH[st.district]||[];const sk=st.district+'|'+st.mah;const ss=STR[sk];
-    const showTxt=!ss||!ss.length||st.stPick=='_other';
+    const showTxt=!strBusy&&(!ss||!ss.length||st.stPick=='_other');
     h+=`<h3>${T('st3')}</h3><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}">
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
     <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 10px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
     <select disabled><option selected>İstanbul (Avrupa Yakası)</option></select>
     <select id="di" onchange="grab();st.mah='';st.stPick='';render()"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
     <select id="mh" onchange="grab();st.stPick='';loadStr();render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
-    ${strBusy?`<p class="tip" style="margin:-4px 0 10px">${T('st_loading')}</p>`:''}
-    ${ss&&ss.length?`<select id="spick" onchange="grab();render()"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}<option value="_other" ${st.stPick=='_other'?'selected':''}>${T('st_other')}</option></select>`:''}
+    ${strBusy?`<select disabled><option>${T('st_loading')}</option></select>`:''}
+    ${!strBusy&&ss&&ss.length?`<select id="spick" onchange="grab();render()"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}<option value="_other" ${st.stPick=='_other'?'selected':''}>${T('st_other')}</option></select>`:''}
     ${showTxt?`<input id="a" placeholder="${st.latlng?T('addr_gps'):T('addr')}" value="${st.street}">`:'<input id="a" type="hidden" value="">'}
     <select id="bn"><option value="">${T('bno')}</option>${N.map(x=>`<option ${st.bno==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select>

@@ -150,20 +150,22 @@ def streets_for(district, mah):
         return STREET_CACHE[key]
     if district not in DISTRICTS or not mah:
         return []
-    try:
-        d_esc = re.sub(r'["\\]', "", district)
-        m_esc = re.sub(r'["\\^$.*+?()[\]{}|]', "", mah.split()[0])
-        q = f'[out:json][timeout:10];area[name="{d_esc}"]->.d;area[name~"^{m_esc}"]->.m;way(area.d)(area.m)[highway][name];out tags;'
-        req = urllib.request.Request("https://overpass-api.de/api/interpreter",
-                                     data=urllib.parse.urlencode({"data": q}).encode(),
-                                     headers={"User-Agent": "DogusCutStudio/1.0"})
-        with urllib.request.urlopen(req, timeout=12) as r:
-            els = json.loads(r.read()).get("elements", [])
-        names = sorted({e["tags"]["name"] for e in els if "name" in e.get("tags", {})})
-        STREET_CACHE[key] = names
-        return names
-    except Exception:
-        return []
+    for url in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
+        try:
+            d_esc = re.sub(r'["\\]', "", district)
+            m_esc = re.sub(r'["\\^$.*+?()[\]{}|]', "", mah.split()[0])
+            q = f'[out:json][timeout:12];area[name="{d_esc}"]->.d;area[name~"^{m_esc}"]->.m;way(area.d)(area.m)[highway][name];out tags;'
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
+                                         headers={"User-Agent": "DogusCutStudio/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                els = json.loads(r.read()).get("elements", [])
+            names = sorted({e["tags"]["name"] for e in els if "name" in e.get("tags", {})})
+            if names:
+                STREET_CACHE[key] = names
+                return names
+        except Exception:
+            continue
+    return []
 
 
 if TURSO_URL and TURSO_TOKEN:
@@ -354,7 +356,7 @@ def slots_for(dt, svc_dur, district="", exclude_id=None):
             for r in r_app if exclude_id is None or r["id"] != exclude_id]
     need = svc_dur + travel_min(district)
     now, res, t = now_tr(), [], OPEN_MIN
-    while t + svc_dur <= CLOSE_MIN:
+    while t <= CLOSE_MIN:
         past = dt == now.date() and t <= now.hour * 60 + now.minute
         ok = not past and all(t + need <= b0 or t >= b1 for b0, b1 in busy)
         res.append({"time": hm(t), "available": ok})
@@ -458,7 +460,7 @@ def reviews_public():
 def build_config():
     now = now_tr()
     today_str = now.date().isoformat()
-    skip_today = (now.hour * 60 + now.minute) >= CLOSE_MIN - 60
+    skip_today = (now.hour * 60 + now.minute) >= CLOSE_MIN
     ckey = f"{today_str}:{int(skip_today)}"
     if CFG_CACHE["data"] is not None and CFG_CACHE["day"] == ckey:
         return CFG_CACHE["data"]
@@ -485,7 +487,7 @@ def build_config():
             svc_dur = SERVICES[0]["min"]
             need = svc_dur + 60  # en kısa (Başakşehir) bile sığmıyorsa gün tamamen doludur
             t, any_free = OPEN_MIN, False
-            while t + svc_dur <= CLOSE_MIN:
+            while t <= CLOSE_MIN:
                 past = (d == now.date()) and (t <= now.hour * 60 + now.minute)
                 if not past and all(t + need <= b0 or t >= b1 for b0, b1 in busy):
                     any_free = True; break
