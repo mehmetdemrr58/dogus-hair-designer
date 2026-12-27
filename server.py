@@ -337,7 +337,17 @@ def create_booking(d, admin=False):
     try: persons = min(5, max(1, int(d.get("persons", 1) or 1)))
     except Exception: persons = 1
     latlng = str(d.get("latlng", "")).strip()[:40]
-    if latlng and not re.match(r"^-?\d+\.\d+,-?\d+\.\d+$", latlng): latlng = ""
+    outside_ist = False
+    if latlng:
+        m_ll = re.match(r"^(-?\d+\.\d+),(-?\d+\.\d+)$", latlng)
+        if not m_ll:
+            latlng = ""
+        else:
+            la, lo = float(m_ll.group(1)), float(m_ll.group(2))
+            if not (40.80 <= la <= 41.60 and 27.95 <= lo <= 29.95):
+                outside_ist = True
+    if re.search(r"\b(ankara|izmir|bursa|antalya|adana|konya|kocaeli|izmit|gebze|sakarya|tekirdağ|tekirdag|çorlu|corlu|yalova|edirne|eskişehir|eskisehir|mersin|gaziantep|kayseri|trabzon|samsun)\b", address.lower()):
+        outside_ist = True
     if not (name and address and svc and dt and len(phone) >= 10 and district in DISTRICTS):
         return {"error": "Lütfen tüm alanları doğru doldurun."}, 400
     if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
@@ -354,19 +364,24 @@ def create_booking(d, admin=False):
             return {"error": "Bu saat dolu, lütfen başka bir saat seçin."}, 409
         total, fee, disc = price_for(svc, district, phone, persons)
         code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+        note_txt = str(d.get("note", ""))[:280]
+        if outside_ist:
+            note_txt = ("⚠️ [İL DIŞI] " + note_txt).strip()
         cur = db.execute(
             "INSERT INTO appointments(name,phone,address,service,date,time,note,created,code,email,district,total,minutes,status,latlng)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (name, phone, address, svc_label, dt.isoformat(), t, str(d.get("note", ""))[:300],
+            (name, phone, address, svc_label, dt.isoformat(), t, note_txt,
              now_tr().isoformat(timespec="seconds"), code, email, district, total, dur,
              "onaylandi" if admin else "bekliyor", latlng))
         db.commit()
     clear_cache()
     loc_line = f"Konum: https://www.google.com/maps?q={latlng}\n" if latlng else ""
+    warn_line = "⚠️ DİKKAT: Müşterinin konumu/adresi İSTANBUL DIŞINDA görünüyor!\n\n" if outside_ist else ""
+    subj_prefix = "⚠️ İL DIŞI RANDEVU" if outside_ist else "Yeni randevu"
     info = (f"Randevu kodu: {code}\nHizmet: {svc_label} ({dur} dk)\nTarih: {fdate(dt.isoformat())} {t}\n"
             f"İlçe: {district}\nAdres: {address}\n{loc_line}Toplam: {total} ₺ (ev ziyareti {fee} ₺)\n")
-    send_mail(NOTIFY_EMAIL, f"Yeni randevu: {fdate(dt.isoformat())} {t} - {name}",
-              f"Yeni randevu (#{cur.lastrowid})\n\nAd: {name}\nTelefon: {phone}\nE-posta: {email}\n{info}Not: {d.get('note', '')}\n")
+    send_mail(NOTIFY_EMAIL, f"{subj_prefix}: {fdate(dt.isoformat())} {t} - {name}",
+              f"{warn_line}Yeni randevu (#{cur.lastrowid})\n\nAd: {name}\nTelefon: {phone}\nE-posta: {email}\n{info}Not: {note_txt}\n")
     send_mail(email, f"{BRAND} - Randevunuz alındı",
               f"Merhaba {name},\n\nRandevu talebiniz alındı, kısa süre içinde onaylanacak.\n\n{info}\n"
               f"Değişiklik/iptal için {SITE_URL} adresindeki 'Randevumu Sorgula' bölümünü veya {PHONE} numarasını kullanabilirsiniz.\n\n{BRAND}")
