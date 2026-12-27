@@ -579,6 +579,12 @@ class H(BaseHTTPRequestHandler):
             return self.send({"ok": ok, "msg": msg}, 200 if ok else 500)
         if u.path == "/api/admin/add":
             r, c = create_booking(d, admin=True); return self.send(r, c)
+        if u.path == "/api/admin/delete":
+            with LOCK:
+                db.execute("DELETE FROM reviews WHERE appt_id=?", (d.get("id"),))
+                db.execute("DELETE FROM appointments WHERE id=?", (d.get("id"),)); db.commit()
+            clear_cache()
+            return self.send({"ok": True})
         if u.path == "/api/admin/reschedule":
             dt, t = valid_date(str(d.get("date", ""))), str(d.get("time", ""))
             if not (dt and re.match(r"^\d{2}:\d{2}$", t)):
