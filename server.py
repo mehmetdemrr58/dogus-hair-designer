@@ -1,8 +1,8 @@
 """Doğuş Hair Designer - Randevu sistemi v3 (sadece Python, ek kurulum yok)
 Çalıştır:  python server.py   ->  http://localhost:8000   Yönetim: /admin.html
 """
-import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time, gzip
-import http.client
+import json, sqlite3, secrets, threading, os, re, mimetypes, smtplib, ssl, string, base64, time, gzip, hashlib
+import http.client, urllib.parse
 from email.message import EmailMessage
 from datetime import datetime, timedelta, date, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -45,6 +45,9 @@ SMTP_USER = os.environ.get("SMTP_USER", "mehmetdemr1158@gmail.com")
 SMTP_PASS = os.environ.get("SMTP_PASS", "")
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 RESEND_FROM = os.environ.get("RESEND_FROM", "onboarding@resend.dev").strip()
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+TG_SECRET = hashlib.sha256(TELEGRAM_BOT_TOKEN.encode()).hexdigest()[:24] if TELEGRAM_BOT_TOKEN else ""
 MAIL_LOG = {"ok": None, "msg": "Henüz mail gönderilmedi"}
 # ====================================================================================
 
@@ -250,6 +253,36 @@ def send_mail(to, subject, text):
     threading.Thread(target=_send_mail_sync, args=(to, subject, text), daemon=True).start()
 
 
+def tg_call(method, payload):
+    if not TELEGRAM_BOT_TOKEN:
+        return None
+    try:
+        conn = http.client.HTTPSConnection("api.telegram.org", timeout=10)
+        body = json.dumps(payload, ensure_ascii=False).encode()
+        conn.request("POST", f"/bot{TELEGRAM_BOT_TOKEN}/{method}", body, {"Content-Type": "application/json"})
+        r = conn.getresponse()
+        return json.loads(r.read() or b"{}")
+    except Exception as e:
+        print("[HATA] Telegram:", e)
+        return None
+
+
+def send_tg(text, buttons=None):
+    if not (TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID):
+        return
+    def run():
+        p = {"chat_id": TELEGRAM_CHAT_ID, "text": text}
+        if buttons:
+            p["reply_markup"] = {"inline_keyboard": buttons}
+        tg_call("sendMessage", p)
+    threading.Thread(target=run, daemon=True).start()
+
+
+def setup_tg_webhook():
+    if TELEGRAM_BOT_TOKEN and SITE_URL.startswith("https://"):
+        tg_call("setWebhook", {"url": f"{SITE_URL.rstrip('/')}/api/tg/{TG_SECRET}"})
+
+
 def reminder_loop():
     while True:
         try:
@@ -384,6 +417,11 @@ def create_booking(d, admin=False):
             f"İlçe: {district}\nAdres: {address}\n{loc_line}Toplam: {total} ₺ (ev ziyareti {fee} ₺)\n")
     send_mail(NOTIFY_EMAIL, f"{subj_prefix}: {fdate(dt.isoformat())} {t} - {name}",
               f"{warn_line}Yeni randevu (#{cur.lastrowid})\n\nAd: {name}\nTelefon: {phone}\nE-posta: {email}\n{info}Not: {note_txt}\n")
+    map_url = f"https://www.google.com/maps?q={latlng}" if latlng else f"https://www.google.com/maps/search/{urllib.parse.quote(address + ' ' + district + ' İstanbul')}"
+    btns = [[{"text": "✅ Onayla", "callback_data": f"ok:{cur.lastrowid}"},
+             {"text": "❌ İptal", "callback_data": f"no:{cur.lastrowid}"}],
+            [{"text": "📍 Haritada Gör", "url": map_url}]]
+    send_tg(f"{warn_line}💈 {subj_prefix} (#{cur.lastrowid})\n👤 {name} · {phone}\n✂️ {svc_label}\n📅 {fdate(dt.isoformat())} {t}\n📍 {district} / {address}\n💰 {total} ₺" + (f"\n📝 {note_txt}" if note_txt else ""), btns)
     send_mail(email, f"{BRAND} - Randevunuz alındı",
               f"Merhaba {name},\n\nRandevu talebiniz alındı, kısa süre içinde onaylanacak.\n\n{info}\n"
               f"Değişiklik/iptal için {SITE_URL} adresindeki 'Randevumu Sorgula' bölümünü veya {PHONE} numarasını kullanabilirsiniz.\n\n{BRAND}")
@@ -567,6 +605,30 @@ class H(BaseHTTPRequestHandler):
             clear_cache()
             send_mail(NOTIFY_EMAIL, f"İPTAL: {fdate(a['date'])} {a['time']} - {a['name']}",
                       f"{a['name']} ({a['phone']}) randevusunu iptal etti.\n{a['service']} - {fdate(a['date'])} {a['time']}")
+            send_tg(f"❌ Müşteri iptal etti:\n👤 {a['name']} ({a['phone']})\n✂️ {a['service']}\n📅 {fdate(a['date'])} {a['time']}")
+            return self.send({"ok": True})
+        if TG_SECRET and u.path == f"/api/tg/{TG_SECRET}":
+            cq = d.get("callback_query")
+            if cq:
+                uid = str(cq.get("from", {}).get("id", ""))
+                data = str(cq.get("data", ""))
+                if uid == str(TELEGRAM_CHAT_ID) and ":" in data:
+                    act, aid = data.split(":", 1)
+                    st_new = "onaylandi" if act == "ok" else "iptal" if act == "no" else None
+                    if st_new:
+                        with LOCK:
+                            db.execute("UPDATE appointments SET status=? WHERE id=?", (st_new, aid)); db.commit()
+                            a = db.execute("SELECT * FROM appointments WHERE id=?", (aid,)).fetchone()
+                        clear_cache()
+                        if a and a["email"]:
+                            msg_st = "onaylandı ✅" if st_new == "onaylandi" else "iptal edildi"
+                            send_mail(a["email"], f"{BRAND} - Randevunuz {msg_st}",
+                                      f"Merhaba {a['name']},\n\n{fdate(a['date'])} {a['time']} tarihli {a['service']} randevunuz {msg_st}.\n\n{BRAND}\n{PHONE}")
+                        lbl = "✅ Onaylandı" if st_new == "onaylandi" else "❌ İptal edildi"
+                        tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": lbl})
+                        m0 = cq.get("message", {})
+                        tg_call("editMessageText", {"chat_id": m0.get("chat", {}).get("id"), "message_id": m0.get("message_id"),
+                                                    "text": (m0.get("text") or "") + f"\n\n{lbl}"})
             return self.send({"ok": True})
         if u.path == "/api/admin/login":
             time.sleep(0.5)
@@ -674,6 +736,7 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     threading.Thread(target=lambda: live_today_count(build_config()), daemon=True).start()
+    threading.Thread(target=setup_tg_webhook, daemon=True).start()
     threading.Thread(target=reminder_loop, daemon=True).start()
     print(f"{BRAND}: http://localhost:{PORT} | Yönetim: /admin.html | DB: {'Turso' if TURSO_URL else 'SQLite'} | E-posta: {'AÇIK' if SMTP_PASS else 'KAPALI'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

@@ -225,6 +225,7 @@ function applyLang(){
 function setLang(l){LG=l;localStorage.lg=l;applyLang()}
 
 async function init(){
+  try{const sv=JSON.parse(localStorage.dogus_me||'{}');['name','phone','email','district','address'].forEach(k=>{if(sv[k])st[k]=sv[k]})}catch(e){}
   if(window.__BOOT__){cfg=window.__BOOT__.cfg;liveN=window.__BOOT__.liveN}
   else{cfg=await (await fetch('/api/config')).json();const t0=cfg.days[0];if(t0.open){const r=await (await fetch('/api/slots?date='+t0.date)).json();liveN=r.slots.filter(s=>s.available).length}else liveN=0}
   $('#svcGrid').innerHTML=cfg.services.map(s=>`<div class="card"><div class="ic">${s.icon}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="pr">${s.price} ₺<span>${s.min} ${T('min')}</span></div></div>`).join('');
@@ -301,11 +302,11 @@ async function go(dir){
   $('#nx').disabled=true;
   const r=await fetch('/api/book',{method:'POST',body:JSON.stringify(st)});const j=await r.json();
   if(!r.ok){err=j.error;if(r.status==409){step=2;await pickDate(st.date)}return render()}
-  done=j;render();
+  done=j;try{localStorage.dogus_me=JSON.stringify({name:st.name,phone:st.phone,email:st.email,district:st.district,address:st.address})}catch(e){}render();
 }
 /* sorgula + yorum */
 let rate=0;const m=$('#m');
-function openM(){m.classList.add('on')}
+function openM(){try{const sv=JSON.parse(localStorage.dogus_me||'{}');if(sv.phone&&!lp.value)lp.value=sv.phone}catch(e){}m.classList.add('on')}
 function stars(){sp.innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=rate?'on':''}" onclick="rate=${i};stars()">★</span>`).join('')}
 async function lookup(){const r=await fetch('/api/lookup',{method:'POST',body:JSON.stringify({code:lc.value,phone:lp.value})});const j=await r.json();rvf.style.display='none';
   if(!r.ok){cb.style.display='none';return lr.textContent='❌ '+(j.error||T('nf'))}
