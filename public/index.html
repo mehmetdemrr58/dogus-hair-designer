@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>İstanbul Evde Berber | Doğuş Hair Designer - Online Randevu</title>
-<meta name="description" content="İstanbul içi evde berber hizmeti. Saç kesimi, sakal tıraşı, damat tıraşı ve cilt bakımı kapınızda. 7/24 online randevu - Doğuş Hair Designer.">
-<meta name="keywords" content="evde berber, istanbul evde berber, eve gelen berber, damat tıraşı, evde saç kesimi, evde sakal tıraşı">
+<title>İstanbul Evde Berber | Doğuş Hair Designer - Eve Gelen Berber</title>
+<meta name="description" content="İstanbul evde berber hizmeti - Doğuş Hair Designer. Başakşehir ve tüm İstanbul'da evinize gelen profesyonel berber: saç kesimi, sakal tıraşı, cilt bakımı ve damat tıraşı. 7/24 online randevu.">
+<meta name="keywords" content="evde berber, istanbul evde berber, eve gelen berber, başakşehir evde berber, kayabaşı berber, damat tıraşı, evde saç kesimi, evde sakal tıraşı">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="google-site-verification" content="nYe0hQ8kTxIb0b0K3pevs1t5U6DyGmEXIYfLNNPqUns">
-<meta property="og:type" content="website"><meta property="og:title" content="Doğuş Hair Designer | İstanbul Evde Berber">
-<meta property="og:description" content="Berbere gitme, Doğuş sana gelsin. Online randevu al.">
+<meta property="og:type" content="website"><meta property="og:title" content="İstanbul Evde Berber | Doğuş Hair Designer">
+<meta property="og:description" content="İstanbul'da evinize gelen profesyonel berber. Sıra yok, trafik yok — kapınızda tıraş için hemen online randevu alın.">
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.svg">
 <style>
 :root{--bg:#0b0b0b;--card:#151515;--line:#262626;--gold:#d4a24c;--gold2:#f1d28a;--text:#f4f4f4;--muted:#9a9a9a}
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;c
 <footer>
   <p><b>DOĞUŞ HAIR DESIGNER</b></p><p id="ph" style="margin:6px 0"></p><p id="hrs"></p>
   <div class="soc" id="soc"></div>
-  <button class="btn sm ghost" id="inst" style="display:none" onclick="doInstall()">📲 <span data-i="install"></span></button>
+  <button class="btn sm ghost" id="inst" onclick="doInstall()">📲 <span data-i="install"></span></button>
   <p style="margin-top:14px;font-size:.85rem">© 2026 Doğuş Hair Designer</p>
 </footer>
 
@@ -320,8 +320,11 @@ async function sendRev(){if(!rate)return lr.textContent=T('pick');const r=await 
 let pc=0,pt;document.addEventListener('click',e=>{if(!e.target.closest('#pin'))return;clearTimeout(pt);if(++pc>=12){pc=0;location.href='/admin.html'}else pt=setTimeout(()=>pc=0,3000)});
 /* PWA */
 let dip;if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+if(window.matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#inst').style.display='none';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#inst').style.display=''});
-function doInstall(){if(dip){dip.prompt();dip=null;$('#inst').style.display='none'}}
+function doInstall(){if(dip){dip.prompt();dip=null;$('#inst').style.display='none';return}
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  alert(LG=='en'?(ios?'Tap Share (↑) at the bottom, then "Add to Home Screen".':'Tap browser menu (⋮) and choose "Add to Home Screen".'):(ios?'iPhone\'da alttaki Paylaş (↑) simgesine basıp "Ana Ekrana Ekle" seçin.':'Tarayıcı menüsünden (⋮) "Ana ekrana ekle" seçeneğine basın.'))}
 init();
 </script>
 </body>
