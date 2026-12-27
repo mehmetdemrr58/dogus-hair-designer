@@ -168,7 +168,7 @@ lk_title:'Randevumu Sorgula',lk_code:'Randevu kodu (örn. A1B2C3)',lk_phone:'Tel
 live_n:n=>`Bugün ${n} boş saat var, yerini ayırt`,live_0:'Bugün dolu, yarın için randevu al',rev_cnt:(a,c)=>`★ ${a} (${c} yorum)`,
 loy:(e,p)=>`Her ${e}. randevunda %${p} indirim.`,
 st1:'1. Hizmet seçin',st2:'2. Gün ve saat',st3:'3. Bilgileriniz',st4:'4. Onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
-name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay/hatırlatma maili için, opsiyonel)',dist:'İstanbul ilçesi seçin *',addr:'Açık adres (mahalle, sokak, kapı no) *',note:'Not (opsiyonel)',
+name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay/hatırlatma maili için, opsiyonel)',dist:'İstanbul ilçesi seçin *',addr:'Açık adres (mahalle, sokak, bina, kat, daire no) *',addr_gps:'Bina adı, kat ve daire no *',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
 e1:'Bir hizmet seçin.',e2:'İlçe, gün ve saat seçin.',e3:'Ad, geçerli telefon ve adres gerekli.',min:'dk',
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
@@ -188,7 +188,7 @@ lk_title:'My Booking',lk_code:'Booking code (e.g. A1B2C3)',lk_phone:'Your phone 
 live_n:n=>`${n} free slots today, reserve yours`,live_0:"Fully booked today, book for tomorrow",rev_cnt:(a,c)=>`★ ${a} (${c} reviews)`,
 loy:(e,p)=>`${p}% off on every ${e}th booking.`,
 st1:'1. Choose a service',st2:'2. Day & time',st3:'3. Your details',st4:'4. Confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
-name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder, optional)',dist:'Select Istanbul district *',addr:'Full address *',note:'Note (optional)',
+name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder, optional)',dist:'Select Istanbul district *',addr:'Full address (neighborhood, street, building, floor, apt) *',addr_gps:'Building name, floor & apartment no *',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
 e1:'Select a service.',e2:'Select district, day and time.',e3:'Name, valid phone and address required.',min:'min',
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
@@ -276,8 +276,8 @@ function render(){
     if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3><div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:12px">${T('full')}</p><a class="btn sm ghost" style="margin-top:8px" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, '+fmt(st.date)+' için acil randevu soracaktım.')}">${T('urgent')}</a>`:''}`}
   if(step==3)h+=`<h3>${T('st3')}</h3><div class="row2"><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}"></div>
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
-    <textarea id="a" rows="2" placeholder="${T('addr')}">${st.address}</textarea>
-    <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 12px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
+    <textarea id="a" rows="2" placeholder="${st.latlng?T('addr_gps'):T('addr')}">${st.address}</textarea>
     <input id="o" placeholder="${T('note')}" value="${st.note}">`;
   if(step==4)h+=`<h3>${T('st4')}</h3>${loyMsg}<div class="side" style="position:static"><div class="r"><span>${T('name').replace(' *','')}</span>${st.name}</div><div class="r"><span>${T('phone').replace(' *','')}</span>${st.phone}</div><div class="r"><span>${T('dist').replace(' *','')}</span>${st.district}</div><div class="r"><span>${T('addr').split(' (')[0].replace(' *','')}</span><span style="color:var(--text);text-align:right">${st.address}</span></div><div class="r tot"><span>${T('total')}</span>${total()} ₺</div></div>`;
   h+=`<div class="err">${err}</div><div class="nav"><button class="btn ghost" ${step==1?'disabled':''} onclick="go(-1)">${T('back')}</button><button class="btn" id="nx" onclick="go(1)">${step==4?T('confirm'):T('next')}</button></div>`;
@@ -286,7 +286,7 @@ function render(){
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
 async function chgP(d){st.persons=Math.min(5,Math.max(1,st.persons+d));if(st.date){st.time=null;await loadSlots()}render()}
-function getLoc(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok')},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
+function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok');$('#a').placeholder=T('addr_gps');$('#a').focus()},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
 async function chgD(d){st.district=d;if(st.date){st.time=null;await loadSlots()}render()}
 function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.address=$('#a').value.trim();st.note=$('#o').value.trim()}
 async function go(dir){
