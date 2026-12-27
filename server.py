@@ -44,6 +44,7 @@ NOTIFY_EMAIL = "mehmetdemr1158@gmail.com"
 SMTP_USER = os.environ.get("SMTP_USER", "mehmetdemr1158@gmail.com")
 SMTP_PASS = os.environ.get("SMTP_PASS", "")
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+RESEND_FROM = os.environ.get("RESEND_FROM", "onboarding@resend.dev").strip()
 MAIL_LOG = {"ok": None, "msg": "Henüz mail gönderilmedi"}
 # ====================================================================================
 
@@ -212,7 +213,7 @@ def _send_mail_sync(to, subject, text):
     if RESEND_API_KEY:
         try:
             conn = http.client.HTTPSConnection("api.resend.com", timeout=15)
-            body = json.dumps({"from": f"{BRAND} <onboarding@resend.dev>", "to": [to], "subject": subject, "text": text}).encode()
+            body = json.dumps({"from": f"{BRAND} <{RESEND_FROM}>", "to": [to], "subject": subject, "text": text}).encode()
             conn.request("POST", "/emails", body, {"Authorization": f"Bearer {RESEND_API_KEY}", "Content-Type": "application/json"})
             r = conn.getresponse(); raw = r.read().decode(errors="ignore")
             if r.status < 300:
