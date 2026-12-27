@@ -173,7 +173,8 @@ st1:'1. Hizmet seçin',st2:'2. Gün ve saat',st3:'3. Bilgileriniz',st4:'4. Onay'
 name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay ve hatırlatma maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Sokak / Cadde / Site adı *',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 btype:'Bina tipi *',bno:'Bina No seçin *',floor:'Kat seçin *',apt:'Daire No seçin *',full_tag:'Dolu',st_sel:'Sokak / Cadde seçin *',st_loading:'Sokaklar yükleniyor...',st_other:'Listede yok / Elle yaz',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
-e1:'Bir hizmet seçin.',e2:'Gün ve saat seçin.',e3:'Ad, telefon, e-posta, ilçe, mahalle, bina no, kat, daire ve sokak/konum gerekli.',min:'dk',
+e1:'Bir hizmet seçin.',e2:'Gün ve saat seçin.',e3:'Ad, telefon, e-posta, ilçe, mahalle, sokak, bina no, kat, daire (sitedeyse site ve blok adı) gerekli.',min:'dk',
+site_q0:'Apartman / Müstakil (Site değil)',site_q1:'Sitede oturuyorum',site_n:'Site adı *',site_b:'Blok adı / no *',
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
@@ -194,7 +195,8 @@ st1:'1. Choose a service',st2:'2. Day & time',st3:'3. Your details',st4:'4. Conf
 name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Street / Avenue / Complex name *',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 btype:'Building type *',bno:'Select building no *',floor:'Select floor *',apt:'Select apartment no *',full_tag:'Full',st_sel:'Select street / avenue *',st_loading:'Loading streets...',st_other:'Not listed / Type manually',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
-e1:'Select a service.',e2:'Select day and time.',e3:'Name, phone, email, district, neighborhood, building no, floor, apt and street/location required.',min:'min',
+e1:'Select a service.',e2:'Select day and time.',e3:'Name, phone, email, district, neighborhood, street, building no, floor, apt (and site/block if complex) required.',min:'min',
+site_q0:'Apartment / House (Not a complex)',site_q1:'I live in a residential complex (Site)',site_n:'Complex (Site) name *',site_b:'Block name / no *',
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
@@ -204,7 +206,7 @@ ppl:'People (same address)',ppl_u:'person',gps:'📍 Add current location (optio
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,SOK={},step=1,st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,SOK={},step=1,st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
@@ -229,7 +231,7 @@ function applyLang(){
 function setLang(l){LG=l;localStorage.lg=l;applyLang()}
 
 async function init(){
-  try{const sv=JSON.parse(localStorage.dogus_me||'{}');['name','phone','email','district','mah','stPick','bno','floor','apt'].forEach(k=>{if(sv[k])st[k]=sv[k]})}catch(e){}
+  try{const sv=JSON.parse(localStorage.dogus_me||'{}');['name','phone','email','district','mah','stPick','isSite','site','block','bno','floor','apt'].forEach(k=>{if(sv[k])st[k]=sv[k]})}catch(e){}
   fetch('/sokak.json').then(r=>r.json()).then(d=>{SOK=d;if(step==3)render()}).catch(()=>{});
   if(window.__BOOT__){cfg=window.__BOOT__.cfg;liveN=window.__BOOT__.liveN}
   else{cfg=await (await fetch('/api/config')).json();const t0=cfg.days[0];if(t0.open){const r=await (await fetch('/api/slots?date='+t0.date)).json();liveN=r.slots.filter(s=>s.available).length}else liveN=0}
@@ -290,6 +292,8 @@ function render(){
     <select id="di" onchange="grab();st.mah='';st.stPick='';render()"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
     <select id="mh" onchange="grab();st.stPick='';render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="spick"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="is_site" onchange="grab();render()"><option value="0" ${st.isSite!='1'?'selected':''}>${T('site_q0')}</option><option value="1" ${st.isSite=='1'?'selected':''}>${T('site_q1')}</option></select>
+    ${st.isSite=='1'?`<input id="sn" placeholder="${T('site_n')}" value="${st.site}"><input id="sb" placeholder="${T('site_b')}" value="${st.block}">`:''}
     <select id="bn"><option value="">${T('bno')}</option>${N.map(x=>`<option ${st.bno==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="ap"><option value="">${T('apt')}</option>${A.map(x=>`<option ${st.apt==x?'selected':''}>${x}</option>`).join('')}</select>
@@ -303,21 +307,22 @@ async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots
 async function chgP(d){st.persons=Math.min(5,Math.max(1,st.persons+d));if(st.date){st.time=null;await loadSlots()}render()}
 function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok')},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
 async function chgD(d){st.district=d;if(st.date){st.time=null;await loadSlots()}render()}
-function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.district=$('#di').value;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
-  st.address=[st.mah,st.stPick,st.bno,st.floor,st.apt].filter(Boolean).join(', ')}
+function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.district=$('#di').value;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.isSite=$('#is_site').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
+  const sParts=st.isSite=='1'?[st.site,st.block]:[];
+  st.address=[st.mah,st.stPick,...sParts,st.bno,st.floor,st.apt].filter(Boolean).join(', ')}
 async function go(dir){
   err='';if(step==3)grab();
   if(dir<0){step--;return render()}
   if(step==1&&!st.service)err=T('e1');
   else if(step==2&&!(st.date&&st.time))err=T('e2');
-  else if(step==3){if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.stPick||!st.bno||!st.floor||!st.apt)err=T('e3')}
+  else if(step==3){if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.stPick||(st.isSite=='1'&&(!st.site||!st.block))||!st.bno||!st.floor||!st.apt)err=T('e3')}
   if(err)return render();
   if(step==3){disc=0;loyMsg=''}
   if(step<4){step++;if(step==2&&st.date)await loadSlots();return render()}
   $('#nx').disabled=true;
   const r=await fetch('/api/book',{method:'POST',body:JSON.stringify(st)});const j=await r.json();
   if(!r.ok){err=j.error;if(r.status==409){step=2;await pickDate(st.date)}return render()}
-  done=j;try{localStorage.dogus_me=JSON.stringify({name:st.name,phone:st.phone,email:st.email,district:st.district,mah:st.mah,stPick:st.stPick,bno:st.bno,floor:st.floor,apt:st.apt})}catch(e){}render();
+  done=j;try{localStorage.dogus_me=JSON.stringify({name:st.name,phone:st.phone,email:st.email,district:st.district,mah:st.mah,stPick:st.stPick,isSite:st.isSite,site:st.site,block:st.block,bno:st.bno,floor:st.floor,apt:st.apt})}catch(e){}render();
 }
 /* sorgula + yorum */
 let rate=0;const m=$('#m');
