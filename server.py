@@ -145,27 +145,12 @@ def clear_cache(): CFG_CACHE["data"] = None; LIVE_CACHE["ts"] = 0
 
 
 def streets_for(district, mah):
-    key = (district, mah)
-    if key in STREET_CACHE:
-        return STREET_CACHE[key]
-    if district not in DISTRICTS or not mah:
-        return []
-    for url in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
+    if not STREET_CACHE:
         try:
-            d_esc = re.sub(r'["\\]', "", district)
-            m_esc = re.sub(r'["\\^$.*+?()[\]{}|]', "", mah.split()[0])
-            q = f'[out:json][timeout:12];area[name="{d_esc}"]->.d;area[name~"^{m_esc}"]->.m;way(area.d)(area.m)[highway][name];out tags;'
-            req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
-                                         headers={"User-Agent": "DogusCutStudio/1.0"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                els = json.loads(r.read()).get("elements", [])
-            names = sorted({e["tags"]["name"] for e in els if "name" in e.get("tags", {})})
-            if names:
-                STREET_CACHE[key] = names
-                return names
+            STREET_CACHE.update(json.load(open(os.path.join(PUBLIC, "sokak.json"), encoding="utf-8")))
         except Exception:
-            continue
-    return []
+            pass
+    return STREET_CACHE.get(district, {}).get(mah, [])
 
 
 if TURSO_URL and TURSO_TOKEN:

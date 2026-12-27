@@ -204,7 +204,7 @@ ppl:'People (same address)',ppl_u:'person',gps:'📍 Add current location (optio
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,MAH={},STR={},strBusy=false,step=1,st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',bno:'',floor:'',apt:'',street:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,SOK={},step=1,st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
@@ -229,8 +229,8 @@ function applyLang(){
 function setLang(l){LG=l;localStorage.lg=l;applyLang()}
 
 async function init(){
-  try{const sv=JSON.parse(localStorage.dogus_me||'{}');['name','phone','email','district','mah','stPick','bno','floor','apt','street'].forEach(k=>{if(sv[k])st[k]=sv[k]})}catch(e){}
-  fetch('/mahalle.json').then(r=>r.json()).then(d=>{MAH=d;if(step==3){if(st.district&&st.mah)loadStr();render()}}).catch(()=>{});
+  try{const sv=JSON.parse(localStorage.dogus_me||'{}');['name','phone','email','district','mah','stPick','bno','floor','apt'].forEach(k=>{if(sv[k])st[k]=sv[k]})}catch(e){}
+  fetch('/sokak.json').then(r=>r.json()).then(d=>{SOK=d;if(step==3)render()}).catch(()=>{});
   if(window.__BOOT__){cfg=window.__BOOT__.cfg;liveN=window.__BOOT__.liveN}
   else{cfg=await (await fetch('/api/config')).json();const t0=cfg.days[0];if(t0.open){const r=await (await fetch('/api/slots?date='+t0.date)).json();liveN=r.slots.filter(s=>s.available).length}else liveN=0}
   $('#svcGrid').innerHTML=cfg.services.map(s=>`<div class="card"><div class="ic">${s.icon}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="pr">${s.price} ₺<span>${s.min} ${T('min')}</span></div></div>`).join('');
@@ -281,17 +281,15 @@ function render(){
   if(step==3){const N=['Müstakil',...Array.from({length:150},(_,i)=>'No: '+(i+1))];
     const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:20},(_,i)=>(i+1)+'. Kat')];
     const A=['Müstakil',...Array.from({length:60},(_,i)=>'Daire '+(i+1))];
-    const ms=MAH[st.district]||[];const sk=st.district+'|'+st.mah;const ss=STR[sk];
-    const showTxt=!strBusy&&(!ss||!ss.length||st.stPick=='_other');
+    const ms=SOK[st.district]?Object.keys(SOK[st.district]).sort((a,b)=>a.localeCompare(b,'tr')):[];
+    const ss=(SOK[st.district]&&SOK[st.district][st.mah])||[];
     h+=`<h3>${T('st3')}</h3><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}">
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
     <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 10px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
     <select disabled><option selected>İstanbul (Avrupa Yakası)</option></select>
     <select id="di" onchange="grab();st.mah='';st.stPick='';render()"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
-    <select id="mh" onchange="grab();st.stPick='';loadStr();render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
-    ${strBusy?`<select disabled><option>${T('st_loading')}</option></select>`:''}
-    ${!strBusy&&ss&&ss.length?`<select id="spick" onchange="grab();render()"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}<option value="_other" ${st.stPick=='_other'?'selected':''}>${T('st_other')}</option></select>`:''}
-    ${showTxt?`<input id="a" placeholder="${st.latlng?T('addr_gps'):T('addr')}" value="${st.street}">`:'<input id="a" type="hidden" value="">'}
+    <select id="mh" onchange="grab();st.stPick='';render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="spick"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="bn"><option value="">${T('bno')}</option>${N.map(x=>`<option ${st.bno==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="ap"><option value="">${T('apt')}</option>${A.map(x=>`<option ${st.apt==x?'selected':''}>${x}</option>`).join('')}</select>
@@ -303,27 +301,23 @@ function render(){
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
 async function chgP(d){st.persons=Math.min(5,Math.max(1,st.persons+d));if(st.date){st.time=null;await loadSlots()}render()}
-function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok');$('#a').placeholder=T('addr_gps');$('#a').focus()},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
+function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok')},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
 async function chgD(d){st.district=d;if(st.date){st.time=null;await loadSlots()}render()}
-async function loadStr(){if(!st.district||!st.mah)return;const k=st.district+'|'+st.mah;if(STR[k])return;strBusy=true;render();
-  try{STR[k]=(await (await fetch(`/api/streets?district=${encodeURIComponent(st.district)}&mah=${encodeURIComponent(st.mah)}`)).json()).streets||[]}catch(e){STR[k]=[]}strBusy=false;if(step==3)render()}
-function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.district=$('#di').value;st.mah=$('#mh').value;st.stPick=$('#spick')?$('#spick').value:'';st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.street=$('#a').value.trim();st.note=$('#o').value.trim();
-  const sok=(st.stPick&&st.stPick!='_other')?st.stPick:st.street;
-  st.address=[st.mah,sok,st.bno,st.floor,st.apt].filter(Boolean).join(', ')}
+function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.district=$('#di').value;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
+  st.address=[st.mah,st.stPick,st.bno,st.floor,st.apt].filter(Boolean).join(', ')}
 async function go(dir){
   err='';if(step==3)grab();
   if(dir<0){step--;return render()}
   if(step==1&&!st.service)err=T('e1');
   else if(step==2&&!(st.date&&st.time))err=T('e2');
-  else if(step==3){const sok=(st.stPick&&st.stPick!='_other')?st.stPick:st.street;
-    if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.bno||!st.floor||!st.apt||(!sok&&!st.latlng))err=T('e3')}
+  else if(step==3){if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.stPick||!st.bno||!st.floor||!st.apt)err=T('e3')}
   if(err)return render();
   if(step==3){disc=0;loyMsg=''}
-  if(step<4){step++;if(step==2&&st.date)await loadSlots();if(step==3&&st.district&&st.mah)loadStr();return render()}
+  if(step<4){step++;if(step==2&&st.date)await loadSlots();return render()}
   $('#nx').disabled=true;
   const r=await fetch('/api/book',{method:'POST',body:JSON.stringify(st)});const j=await r.json();
   if(!r.ok){err=j.error;if(r.status==409){step=2;await pickDate(st.date)}return render()}
-  done=j;try{localStorage.dogus_me=JSON.stringify({name:st.name,phone:st.phone,email:st.email,district:st.district,mah:st.mah,stPick:st.stPick,bno:st.bno,floor:st.floor,apt:st.apt,street:st.street})}catch(e){}render();
+  done=j;try{localStorage.dogus_me=JSON.stringify({name:st.name,phone:st.phone,email:st.email,district:st.district,mah:st.mah,stPick:st.stPick,bno:st.bno,floor:st.floor,apt:st.apt})}catch(e){}render();
 }
 /* sorgula + yorum */
 let rate=0;const m=$('#m');
