@@ -21,7 +21,9 @@ input,select,textarea{padding:10px;border-radius:8px;border:1px solid var(--line
 #login{max-width:320px;margin:20vh auto;text-align:center}#login input{width:100%;margin:12px 0}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}details summary{cursor:pointer;color:var(--gold);font-weight:700}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
-.srow{display:grid;grid-template-columns:50px 1.5fr 80px 70px 2fr 1.5fr 2fr 40px;gap:6px;margin-bottom:6px}
+.srow{display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,80px) minmax(0,75px) minmax(0,2fr) minmax(0,1.5fr) minmax(0,2fr) 40px;gap:6px;margin-bottom:6px;align-items:center}
+.srow input{min-width:0;width:100%}
+@media(max-width:760px){.shead{display:none}.srow{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.gal div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 h3{margin:18px 0 10px;color:var(--gold)}label{color:var(--muted);font-size:.85rem;display:block;margin-bottom:3px}
 </style></head><body>
@@ -50,7 +52,7 @@ h3{margin:18px 0 10px;color:var(--gold)}label{color:var(--muted);font-size:.85re
 
   <div class="tab" id="t-ayar">
     <h3>Hizmetler ve fiyatlar</h3>
-    <div class="srow" style="color:var(--muted);font-size:.8rem"><span>İkon</span><span>Ad</span><span>Fiyat ₺</span><span>Süre dk</span><span>Açıklama</span><span>Ad (EN)</span><span>Açıklama (EN)</span><span></span></div>
+    <div class="srow shead" style="color:var(--muted);font-size:.8rem"><span>İkon</span><span>Ad</span><span>Fiyat ₺</span><span>Süre dk</span><span>Açıklama</span><span>Ad (EN)</span><span>Açıklama (EN)</span><span></span></div>
     <div id="srows"></div><button class="btn s x" onclick="addRow()">+ Hizmet ekle</button>
     <h3>Genel ayarlar</h3>
     <div class="f">
