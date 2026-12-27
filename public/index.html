@@ -280,8 +280,8 @@ function render(){
     if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3><div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:12px">${T('full')}</p><a class="btn sm ghost" style="margin-top:8px" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, '+fmt(st.date)+' için acil randevu soracaktım.')}">${T('urgent')}</a>`:''}`}
   if(step==3){const B=['Apartman','Site','Müstakil / Villa','Ofis / İşyeri','Rezidans / Otel'];
     const N=['Müstakil',...Array.from({length:150},(_,i)=>'No: '+(i+1))];
-    const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:30},(_,i)=>(i+1)+'. Kat')];
-    const A=['Müstakil',...Array.from({length:80},(_,i)=>'Daire '+(i+1))];
+    const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:20},(_,i)=>(i+1)+'. Kat')];
+    const A=['Müstakil',...Array.from({length:60},(_,i)=>'Daire '+(i+1))];
     const ms=MAH[st.district]||[];
     h+=`<h3>${T('st3')}</h3><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}">
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
