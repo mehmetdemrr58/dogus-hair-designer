@@ -194,13 +194,13 @@ m_call:'📞 Ara',m_wa:'💬 WhatsApp',loc_sum:'Konum',master_sum:'Usta',
 name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Adres',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 btype:'Bina tipi *',bno:'Bina No *',floor:'Kat *',apt:'Daire *',full_tag:'Dolu',st_sel:'Sokak / Cadde seçin *',st_loading:'Sokaklar yükleniyor...',st_other:'Listede yok / Elle yaz',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
-e1:'Bir hizmet seçin.',e2:'İlçe, mahalle, sokak, bina no, kat, daire (sitedeyse site ve blok adı) gerekli.',e4:'Gün ve saat seçin.',e5:'Ad, telefon ve geçerli e-posta gerekli.',min:'dk',
+e1:'Bir hizmet seçin.',e2:'Konum (Evde / İş yerinde), ilçe, mahalle, sokak, bina no, kat, daire (sitedeyse site ve blok adı) gerekli.',e4:'Gün ve saat seçin.',e5:'Ad, telefon ve geçerli e-posta gerekli.',min:'dk',
 site_q0:'Apartman / Müstakil',site_q1:'Sitede oturuyorum',site_n:'Site adı *',site_b:'Blok adı / no *',
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
 open_h:(a,b)=>`Sadece İstanbul Avrupa Yakası · <span style="white-space:nowrap">🕒 Her gün ${a} - ${b}</span>`,
-ppl_note:'💬 Aynı adreste birden fazla kişi tıraş olacaksa, süre planlaması için lütfen WhatsApp üzerinden önceden bilgi veriniz.',ppl_wa:'Merhaba, aynı adreste birden fazla kişi için randevu planlamak istiyorum.',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_w:'📍 Konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
+ppl_note:'💬 Aynı adreste birden fazla kişi tıraş olacaksa, süre planlaması için lütfen WhatsApp üzerinden önceden bilgi veriniz.',ppl_wa:'Merhaba, aynı adreste birden fazla kişi için randevu planlamak istiyorum.',gps:'📍 Anlık konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
 en:{logo_sub:'ISTANBUL EUROPEAN HOME BARBER',n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
 pill:'✦ Home Barber · Istanbul European Side ✦',h1:'Skip the barbershop,<br><span class="gold">Doğuş comes to you.</span>',hero_p:'No queues, no traffic, no wasted time. Professional haircut and beard design with salon quality, at home.',
 cta1:'Book Now →',cta2:'See Services',sub_services:'Services',h2_services:'Your personal <span class="gold">grooming menu</span>',sub_how:'Process',h2_how:'<span class="gold">3 steps</span> to your door',
@@ -219,18 +219,18 @@ m_call:'📞 Call',m_wa:'💬 WhatsApp',loc_sum:'Location',master_sum:'Barber',
 name:'Full name *',phone:'Phone *',email:'Email (for confirmation) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Address',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 btype:'Building type *',bno:'Bldg No *',floor:'Floor *',apt:'Apt *',full_tag:'Full',st_sel:'Select street / avenue *',st_loading:'Loading streets...',st_other:'Not listed / Type manually',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
-e1:'Select a service.',e2:'District, neighborhood, street, building no, floor, apt (and site/block if complex) required.',e4:'Select day and time.',e5:'Name, phone and valid email required.',min:'min',
+e1:'Select a service.',e2:'Location (Home / Workplace), district, neighborhood, street, building no, floor, apt (and site/block if complex) required.',e4:'Select day and time.',e5:'Name, phone and valid email required.',min:'min',
 site_q0:'Apartment / House',site_q1:'Residential complex (Site)',site_n:'Complex (Site) name *',site_b:'Block name / no *',
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
 open_h:(a,b)=>`Istanbul European Side only · <span style="white-space:nowrap">🕒 Every day ${a} - ${b}</span>`,
-ppl_note:'💬 If more than one person will be groomed at the same address, please notify us via WhatsApp in advance for scheduling.',ppl_wa:'Hello, I would like to schedule a booking for multiple people at the same address.',gps:'📍 Add current location (optional)',gps_w:'📍 Add location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
+ppl_note:'💬 If more than one person will be groomed at the same address, please notify us via WhatsApp in advance for scheduling.',ppl_wa:'Hello, I would like to schedule a booking for multiple people at the same address.',gps:'📍 Add live location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
 };
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,SOK={},step=1,st={service:null,persons:1,place_type:'Evde',date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,SOK={},step=1,st={service:null,persons:1,place_type:'',date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
@@ -280,10 +280,10 @@ function io(){
 async function pickDate(d){st.date=d;st.time=null;slots=null;render();await loadSlots();render()}
 async function loadSlots(){try{const r=await fetch(`/api/slots?date=${st.date}&service=${st.service}&persons=${st.persons}&district=${encodeURIComponent(st.district)}`);slots=(await r.json()).slots||[]}catch(e){slots=[]}}
 function side(){
-  const s=svc(),p=st.persons,pl=st.place_type=='İş yerinde'?T('place_work'):T('place_home');
+  const s=svc(),p=st.persons,pl=st.place_type?(st.place_type=='İş yerinde'?T('place_work'):T('place_home')):'';
   $('#side').innerHTML=`<h4>${T('sum')}</h4>
   <div class="r"><span>${T('service')}</span>${s?nm(s)+(p>1?' × '+p:''):'—'}</div>
-  <div class="r"><span>${T('loc_sum')}</span>${pl}${st.district?' · '+st.district:''}</div>
+  <div class="r"><span>${T('loc_sum')}</span>${[pl,st.district].filter(Boolean).join(' · ')||'—'}</div>
   <div class="r"><span>${T('master_sum')}</span>Doğuş Demir</div>
   <div class="r"><span>${T('dur')}</span>${s?(s.min*p)+' '+T('min'):'—'}</div>
   <div class="r"><span>${T('date')}</span>${st.date?fmt(st.date)+(st.time?' · '+st.time:''):'—'}</div>${disc?`<div class="r"><span>${T('disc')}</span>%${disc}</div>`:''}
@@ -310,11 +310,11 @@ function render(){
     h+=`<h3>${T('st2')}</h3>
     <div class="klabel">${T('place_lbl')}</div>
     <div class="place2" style="margin-bottom:14px">
-      <div class="opt ${st.place_type!='İş yerinde'?'sel':''}" onclick="grabAddr();st.place_type='Evde';render()"><span class="pic">🏠</span><div><b>${T('place_home')}</b><small>${T('place_home_d')}</small></div></div>
+      <div class="opt ${st.place_type=='Evde'?'sel':''}" onclick="grabAddr();st.place_type='Evde';render()"><span class="pic">🏠</span><div><b>${T('place_home')}</b><small>${T('place_home_d')}</small></div></div>
       <div class="opt ${st.place_type=='İş yerinde'?'sel':''}" onclick="grabAddr();st.place_type='İş yerinde';render()"><span class="pic">💼</span><div><b>${T('place_work')}</b><small>${T('place_work_d')}</small></div></div>
     </div>
     <div class="fbox" style="margin-bottom:0">
-      <div class="fbox-hd"><div class="klabel">${LG=='en'?'ADDRESS DETAILS':'AÇIK ADRES'}${st.district?' · '+st.district:''}</div><button type="button" class="btn sm ghost" style="padding:5px 11px;font-size:.78rem" onclick="getLoc()">${st.latlng?T('gps_ok'):(st.place_type=='İş yerinde'?T('gps_w'):T('gps'))}</button></div>
+      <div class="fbox-hd"><div class="klabel">${LG=='en'?'ADDRESS DETAILS':'AÇIK ADRES'}${st.district?' · '+st.district:''}</div><button type="button" class="btn sm ghost" style="padding:5px 11px;font-size:.78rem" onclick="getLoc()">${st.latlng?T('gps_ok'):T('gps')}</button></div>
       <select id="di" onchange="pickDist(this.value)"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
       <div class="row2">
         <select id="mh" onchange="grabAddr();st.stPick='';render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
@@ -358,7 +358,7 @@ async function go(dir){
   err='';if(step==2)grabAddr();if(step==5)grab();
   if(dir<0){step--;return render()}
   if(step==1&&!st.service)err=T('e1');
-  else if(step==2&&(!st.district||!st.mah||!st.stPick||(st.isSite=='1'?(!st.site||!st.block):!st.bno)||!st.floor||!st.apt))err=T('e2');
+  else if(step==2&&(!st.place_type||!st.district||!st.mah||!st.stPick||(st.isSite=='1'?(!st.site||!st.block):!st.bno)||!st.floor||!st.apt))err=T('e2');
   else if(step==4&&!(st.date&&st.time))err=T('e4');
   else if(step==5&&(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)))err=T('e5');
   if(err)return render();
