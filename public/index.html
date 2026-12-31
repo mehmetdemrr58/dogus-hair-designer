@@ -327,12 +327,10 @@ function render(){
         <button type="button" class="${st.isSite!='1'?'sel':''}" onclick="grabAddr();st.isSite='0';render()">${T('site_q0')}</button>
         <button type="button" class="${st.isSite=='1'?'sel':''}" onclick="grabAddr();st.isSite='1';render()">${T('site_q1')}</button>
       </div>
-      ${st.isSite=='1'?`<div class="row2"><input id="sn" placeholder="${T('site_n')}" value="${st.site}"><input id="sb" placeholder="${T('site_b')}" value="${st.block}"></div>`:''}
-      <div class="row3">
-        <select id="bn"><option value="">${T('bno')}</option>${N.map(x=>`<option ${st.bno==x?'selected':''}>${x}</option>`).join('')}</select>
-        <select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select>
-        <select id="ap"><option value="">${T('apt')}</option>${A.map(x=>`<option ${st.apt==x?'selected':''}>${x}</option>`).join('')}</select>
-      </div>
+      ${st.isSite=='1'
+        ?`<div class="row2"><input id="sn" placeholder="${T('site_n')}" value="${st.site}"><input id="sb" placeholder="${T('site_b')}" value="${st.block}"></div>
+          <div class="row2"><select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select><select id="ap"><option value="">${T('apt')}</option>${A.map(x=>`<option ${st.apt==x?'selected':''}>${x}</option>`).join('')}</select></div>`
+        :`<div class="row3"><select id="bn"><option value="">${T('bno')}</option>${N.map(x=>`<option ${st.bno==x?'selected':''}>${x}</option>`).join('')}</select><select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select><select id="ap"><option value="">${T('apt')}</option>${A.map(x=>`<option ${st.apt==x?'selected':''}>${x}</option>`).join('')}</select></div>`}
     </div>`;}
   if(step==3){h+=`<h3>${T('st3')}</h3><div class="klabel">${T('master_lbl')}</div>
     <div class="master"><div class="av"><img src="/dogus.jpg" alt="Doğuş Demir"></div><div><b style="font-size:1.05rem">Doğuş Demir</b><div class="tip">${T('master_role')}</div><div style="color:var(--gold);font-size:.85rem;margin-top:2px">★★★★★</div></div><div class="mchk">✓</div></div>`;}
@@ -355,15 +353,15 @@ let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
 function pickDist(k){if(st.district!=k){st.district=k;st.mah='';st.stPick='';if(st.date)st.time=null}render()}
 function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);render()},()=>{alert(T('gps_err'))},{enableHighAccuracy:true,timeout:8000})}
-function grabAddr(){if(!$('#mh'))return;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;
-  const sParts=st.isSite=='1'?[st.site,st.block]:[];
-  st.address=[st.mah,st.stPick,...sParts,st.bno,st.floor,st.apt].filter(Boolean).join(', ')}
+function grabAddr(){if(!$('#mh'))return;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn')?$('#bn').value:'';st.floor=$('#fl').value;st.apt=$('#ap').value;
+  const sParts=st.isSite=='1'?[st.site,st.block]:[st.bno];
+  st.address=[st.mah,st.stPick,...sParts,st.floor,st.apt].filter(Boolean).join(', ')}
 function grab(){if(!$('#n'))return;st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.note=$('#o').value.trim()}
 async function go(dir){
   err='';if(step==2)grabAddr();if(step==5)grab();
   if(dir<0){step--;return render()}
   if(step==1&&!st.service)err=T('e1');
-  else if(step==2&&(!st.district||!st.mah||!st.stPick||(st.isSite=='1'&&(!st.site||!st.block))||!st.bno||!st.floor||!st.apt))err=T('e2');
+  else if(step==2&&(!st.district||!st.mah||!st.stPick||(st.isSite=='1'?(!st.site||!st.block):!st.bno)||!st.floor||!st.apt))err=T('e2');
   else if(step==4&&!(st.date&&st.time))err=T('e4');
   else if(step==5&&(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)))err=T('e5');
   if(err)return render();
