@@ -306,12 +306,7 @@ function render(){
   if(step==1){const fw=T('for_who_opts');
     h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><div><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div><span class="chk">${st.service==s.id?'✓':''}</span></div>`).join('')}</div>
     <div class="klabel">${T('for_who_lbl')}</div><div class="chips">${fw.map((w,idx)=>{const val=TXT.tr.for_who_opts[idx];return `<button type="button" class="chip ${st.for_who==val?'sel':''}" onclick="st.for_who='${val}';render()">${w}</button>`}).join('')}</div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;background:#0f0f0f;border:1px solid var(--line);border-radius:12px">
-      <span style="font-size:.93rem">${T('ppl')}</span>
-      <div style="display:flex;align-items:center;gap:12px">
-        <button class="btn sm ghost" type="button" onclick="chgP(-1)">−</button><b>${st.persons} ${T('ppl_u')}</b><button class="btn sm ghost" type="button" onclick="chgP(1)">+</button>
-      </div>
-    </div>`;}
+    <div class="klabel">${T('ppl')}</div><div class="chips">${[1,2,3,4,5].map(n=>`<button type="button" class="chip ${st.persons==n?'sel':''}" onclick="setP(${n})">${n} ${T('ppl_u')}</button>`).join('')}</div>`;}
   if(step==2){const dsList=Object.keys(cfg.districts).filter(k=>!distQ||k.toLocaleLowerCase('tr').includes(distQ.toLocaleLowerCase('tr')));
     h+=`<h3>${T('st2')}</h3>
     <div class="klabel">${T('place_lbl')}</div>
@@ -362,7 +357,7 @@ function render(){
 }
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
-async function chgP(d){st.persons=Math.min(5,Math.max(1,st.persons+d));if(st.date){st.time=null;await loadSlots()}render()}
+async function setP(n){st.persons=n;if(st.date){st.time=null;await loadSlots()}render()}
 function pickDist(k){if(st.district!=k){st.district=k;st.mah='';st.stPick='';if(st.date)st.time=null}render()}
 function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);render()},()=>{alert(T('gps_err'))},{enableHighAccuracy:true,timeout:8000})}
 function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.mah=$('#mh').value;st.stPick=$('#spick').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
