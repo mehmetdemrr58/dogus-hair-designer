@@ -39,8 +39,8 @@ nav{display:flex;align-items:center;gap:22px}nav a{color:#ccc;font-size:.95rem;c
 @keyframes pu{70%{box-shadow:0 0 0 10px #0000}}
 .scissor{font-size:clamp(8rem,22vw,16rem);text-align:center;animation:rot 6s ease-in-out infinite;filter:drop-shadow(0 20px 40px #d4a24c55)}
 @keyframes rot{50%{transform:rotate(12deg) scale(1.05)}}
-.mq{background:var(--gold);color:#111;overflow:hidden;white-space:nowrap;font-weight:700;padding:12px 0}
-.mq div{display:inline-block;animation:mq 25s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.mq{background:var(--gold);color:#111;overflow:hidden;white-space:nowrap;font-weight:700;padding:12px 0;width:100%}
+.mq-track{display:flex;width:max-content;animation:mq 32s linear infinite}@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 section{padding:90px 6%;max-width:1200px;margin:auto}
 .sub{color:var(--gold);letter-spacing:3px;text-transform:uppercase;font-size:.8rem;text-align:center}
 h2{font-size:clamp(1.8rem,4vw,2.6rem);text-align:center;margin:6px 0 40px}
@@ -60,7 +60,15 @@ h2{font-size:clamp(1.8rem,4vw,2.6rem);text-align:center;margin:6px 0 40px}
 .side{background:linear-gradient(160deg,#1e1708,#131313);border:1px solid var(--line);border-radius:22px;padding:24px;height:fit-content;position:sticky;top:90px}
 .side h4{color:var(--gold);margin-bottom:12px}.side div.r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.93rem}.side .r span{color:var(--muted)}
 .side .tot{font-size:1.5rem;color:var(--gold);font-weight:800;border:0;margin-top:6px}
-.steps{display:flex;gap:6px;margin-bottom:22px}.steps i{flex:1;height:5px;background:var(--line);border-radius:3px;transition:.3s}.steps i.on{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}.steps i{font-style:normal;text-align:center;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--muted);font-size:.78rem;font-weight:700;transition:.2s}.steps i.done{border-color:#2ecc7166;color:#2ecc71;background:#2ecc7114}.steps i.on{border-color:var(--gold);color:#111;background:linear-gradient(135deg,var(--gold),var(--gold2))}
+.step-sub{font-size:.82rem;color:var(--muted);margin-bottom:16px}
+.klabel{font-size:.75rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#0f0f0f;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;font-size:.85rem;cursor:pointer;transition:.15s}.chip:hover{border-color:var(--gold)}.chip.sel{border-color:var(--gold);background:#2a2110;color:var(--gold2);font-weight:600}
+.place2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.place2 .opt{text-align:left;display:flex;align-items:center;gap:10px;padding:14px}.place2 .opt .pic{font-size:1.5rem}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:220px;overflow-y:auto;padding-right:2px}
+.dlist .opt{text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.svc .opt{text-align:left;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.svc .chk{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;margin-top:2px}.svc .opt.sel .chk{border-color:var(--gold);background:var(--gold);color:#111;font-weight:800}
+.master{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--gold);background:#2a2110;border-radius:14px}.master .av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;flex-shrink:0}.master .mchk{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
 .book h3{margin-bottom:16px}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .opt{background:#0f0f0f;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:center;transition:.15s;font-size:.93rem}
@@ -82,7 +90,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold)}
 footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;color:var(--muted)}footer b{color:var(--text)}.soc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
 .soc a{border:1px solid var(--line);border-radius:30px;padding:8px 16px;color:var(--text);white-space:nowrap;font-size:.92rem}.soc a:hover{border-color:var(--gold);color:var(--gold)}
 .wa{position:fixed;right:18px;bottom:84px;background:#25d366;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 4px 14px #0008;z-index:40}
-.mcta{display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#0b0b0bf0;border-top:1px solid var(--line);z-index:39;gap:8px;grid-template-columns:1fr 1fr}.mcta a,.mcta button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;padding:12px 8px;font-size:.88rem;white-space:nowrap}
+.mcta{display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#0b0b0bf0;border-top:1px solid var(--line);z-index:39;gap:8px;grid-template-columns:1fr 1fr 1.35fr}.mcta a,.mcta button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;padding:11px 6px;font-size:.84rem;white-space:nowrap}
 .rv{opacity:0;transform:translateY(30px);transition:.7s}.rv.in{opacity:1;transform:none}
 @media(max-width:860px){.hero .in{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.cta,.live{justify-content:center}.scissor{display:none}
  .logo{font-size:.82rem;letter-spacing:.8px;white-space:nowrap}.logo small{font-size:.52rem!important;letter-spacing:1.4px!important}
@@ -102,13 +110,13 @@ footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;c
       <span class="pill" data-i="pill"></span>
       <h1 data-i="h1"></h1>
       <p data-i="hero_p"></p>
-      <div class="cta"><a href="#randevu" class="btn" data-i="cta1"></a><a href="#hizmetler" class="btn ghost" data-i="cta2"></a></div>
+      <div class="cta"><a href="#randevu" class="btn" data-i="cta1"></a><a href="#hizmetler" class="btn ghost" data-i="cta2"></a><button type="button" class="btn ghost" onclick="openM()" data-i="n_lookup"></button></div>
       <div class="live"><span class="dot"></span><span id="liveTxt"></span><span id="ratingTxt" style="color:var(--gold)"></span></div>
     </div>
     <div class="scissor">✂️</div>
   </div>
 </div>
-<div class="mq"><div id="mq"></div></div>
+<div class="mq"><div class="mq-track" id="mq"></div></div>
 
 <section id="hizmetler" class="rv"><div class="sub" data-i="sub_services"></div><h2 data-i="h2_services"></h2><div class="grid" id="svcGrid"></div></section>
 
@@ -147,7 +155,7 @@ footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;c
 </footer>
 
 <a class="wa" id="wa" href="#" target="_blank">💬</a>
-<div class="mcta"><button type="button" class="btn ghost" onclick="openM()" data-i="n_lookup"></button><a href="#randevu" class="btn" data-i="n_book"></a></div>
+<div class="mcta"><a class="btn ghost" id="mcall" href="tel:+905436491950" data-i="m_call"></a><a class="btn ghost" id="mwa" href="#" target="_blank" data-i="m_wa"></a><a href="#randevu" class="btn" data-i="n_book"></a></div>
 <div id="lb" onclick="this.classList.remove('on')"><img id="lbi" alt=""></div>
 
 <div class="modal" id="m"><div class="box"><h3 style="margin-bottom:14px" data-i="lk_title"></h3>
@@ -169,11 +177,16 @@ q3:'Ödeme nasıl yapılıyor?',a3:'Hizmet sonrası nakit veya IBAN (havale/FAST
 lk_title:'Randevumu Sorgula',lk_code:'Randevu kodu (örn. A1B2C3)',lk_phone:'Telefon numaranız',lk_btn:'Sorgula',lk_cancel:'İptal Et',close:'Kapat',rv_text:'Yorumunuz (opsiyonel)',rv_send:'Yorumu Gönder',
 live_n:n=>`Bugün ${n} boş saat var, yerini ayırt`,live_0:'Bugün dolu, yarın için randevu al',rev_cnt:(a,c)=>`★ ${a} (${c} yorum)`,
 loy:(e,p)=>`Her ${e}. randevunda %${p} indirim.`,
-st1:'1. Hizmet seçin',st2:'2. Gün ve saat',st3:'3. Bilgileriniz',st4:'4. Onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
-name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay ve hatırlatma maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Sokak / Cadde / Site adı *',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
+st1:'Hizmet seçin',st2:'Nereye gelelim?',st3:'Usta tercihi',st4:'Gün ve saat',st5:'Bilgiler ve onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
+step_lbl:(i,t)=>`Adım ${i} / 5 · ${t}`,for_who_lbl:'KİMİN İÇİN?',for_who_opts:['Kendim','Yaşlı yakınım','Hasta / yatalak','Engelli birey'],
+place_lbl:'NEREYE GELELİM?',place_home:'Evde',place_home_d:'Daire, müstakil, site',place_work:'İş yerinde',place_work_d:'Ofis, mağaza, otel',
+dist_lbl:'İLÇE SEÇİN (İSTANBUL AVRUPA YAKASI)',dist_search:'İlçe ara...',dist_center:'Merkez',
+master_lbl:'USTA TERCİHİ',master_role:'Saç, sakal ve bakım uzmanı',master_tag:'Seçili usta',
+m_call:'📞 Ara',m_wa:'💬 WhatsApp',loc_sum:'Konum',who_sum:'Kimin için',master_sum:'Usta',
+name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay ve hatırlatma maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Adres',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 btype:'Bina tipi *',bno:'Bina No seçin *',floor:'Kat seçin *',apt:'Daire No seçin *',full_tag:'Dolu',st_sel:'Sokak / Cadde seçin *',st_loading:'Sokaklar yükleniyor...',st_other:'Listede yok / Elle yaz',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
-e1:'Bir hizmet seçin.',e2:'Gün ve saat seçin.',e3:'Ad, telefon, e-posta, ilçe, mahalle, sokak, bina no, kat, daire (sitedeyse site ve blok adı) gerekli.',min:'dk',
+e1:'Bir hizmet seçin.',e2:'Lütfen ilçe seçin.',e4:'Gün ve saat seçin.',e5:'Ad, telefon, e-posta, mahalle, sokak, bina no, kat, daire (sitedeyse site ve blok adı) gerekli.',min:'dk',
 site_q0:'Apartman / Müstakil (Site değil)',site_q1:'Sitede oturuyorum',site_n:'Site adı *',site_b:'Blok adı / no *',
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
@@ -191,11 +204,16 @@ q3:'How do I pay?',a3:'Pay by cash or IBAN (bank transfer) after the service.',q
 lk_title:'My Booking',lk_code:'Booking code (e.g. A1B2C3)',lk_phone:'Your phone number',lk_btn:'Search',lk_cancel:'Cancel booking',close:'Close',rv_text:'Your review (optional)',rv_send:'Send review',
 live_n:n=>`${n} free slot${n==1?'':'s'} today, reserve yours`,live_0:"Fully booked today, book for tomorrow",rev_cnt:(a,c)=>`★ ${a} (${c} reviews)`,
 loy:(e,p)=>`${p}% off on every ${e}th booking.`,
-st1:'1. Choose a service',st2:'2. Day & time',st3:'3. Your details',st4:'4. Confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
-name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Street / Avenue / Complex name *',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
+st1:'Choose a service',st2:'Where should we come?',st3:'Barber preference',st4:'Day & time',st5:'Details & confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
+step_lbl:(i,t)=>`Step ${i} / 5 · ${t}`,for_who_lbl:'WHO IS IT FOR?',for_who_opts:['Myself','Elderly relative','Patient / bedridden','Person with disability'],
+place_lbl:'WHERE SHOULD WE COME?',place_home:'At home',place_home_d:'Apartment, house, complex',place_work:'At workplace',place_work_d:'Office, shop, hotel',
+dist_lbl:'SELECT DISTRICT (ISTANBUL EUROPEAN SIDE)',dist_search:'Search district...',dist_center:'Center',
+master_lbl:'BARBER PREFERENCE',master_role:'Hair, beard & grooming specialist',master_tag:'Selected',
+m_call:'📞 Call',m_wa:'💬 WhatsApp',loc_sum:'Location',who_sum:'For',master_sum:'Barber',
+name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Address',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 btype:'Building type *',bno:'Select building no *',floor:'Select floor *',apt:'Select apartment no *',full_tag:'Full',st_sel:'Select street / avenue *',st_loading:'Loading streets...',st_other:'Not listed / Type manually',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
-e1:'Select a service.',e2:'Select day and time.',e3:'Name, phone, email, district, neighborhood, street, building no, floor, apt (and site/block if complex) required.',min:'min',
+e1:'Select a service.',e2:'Please select a district.',e4:'Select day and time.',e5:'Name, phone, email, neighborhood, street, building no, floor, apt (and site/block if complex) required.',min:'min',
 site_q0:'Apartment / House (Not a complex)',site_q1:'I live in a residential complex (Site)',site_n:'Complex (Site) name *',site_b:'Block name / no *',
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
@@ -206,7 +224,8 @@ ppl:'People (same address)',ppl_u:'person',gps:'📍 Add current location (optio
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,SOK={},step=1,st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,SOK={},step=1,distQ='',st={service:null,persons:1,place_type:'Evde',for_who:'Kendim',date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+const NEAR_D=new Set(['Başakşehir','Sultangazi','Küçükçekmece','Avcılar','Esenyurt','Bahçelievler']);
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
@@ -215,7 +234,9 @@ const wa=()=>cfg.phone.replace(/\D/g,'').replace(/^0/,'90');
 const nm=s=>LG=='en'&&s.name_en?s.name_en:s.name,ds=s=>LG=='en'&&s.desc_en?s.desc_en:s.desc;
 function renderSvc(){
   $('#svcGrid').innerHTML=cfg.services.map(s=>`<div class="card"><div class="ic">${s.icon}</div><h3>${nm(s)}</h3><p>${ds(s)}</p><div class="pr">${s.price} ₺<span>${s.min} ${T('min')}</span></div></div>`).join('');
-  $('#mq').innerHTML=Array(2).fill(cfg.services.map(s=>`${s.icon} ${nm(s)}`).join(' &nbsp;•&nbsp; ')+' &nbsp;•&nbsp; Istanbul &nbsp;•&nbsp; ').join('');
+  const mqItem=cfg.services.map(s=>`${s.icon} ${nm(s)}`).join(' &nbsp;•&nbsp; ')+' &nbsp;•&nbsp; İstanbul Avrupa &nbsp;•&nbsp; ';
+  const mqHalf=`<span>${Array(6).fill(mqItem).join('')}</span>`;
+  $('#mq').innerHTML=mqHalf+mqHalf;
 }
 
 function applyLang(){
@@ -232,12 +253,10 @@ function setLang(l){LG=l;localStorage.lg=l;applyLang()}
 
 async function init(){
   try{const sv=JSON.parse(localStorage.dogus_me||'{}');['name','phone','email','district','mah','stPick','isSite','site','block','bno','floor','apt'].forEach(k=>{if(sv[k])st[k]=sv[k]})}catch(e){}
-  fetch('/sokak.json').then(r=>r.json()).then(d=>{SOK=d;if(step==3)render()}).catch(()=>{});
+  fetch('/sokak.json').then(r=>r.json()).then(d=>{SOK=d;if(step==5)render()}).catch(()=>{});
   if(window.__BOOT__){cfg=window.__BOOT__.cfg;liveN=window.__BOOT__.liveN}
   else{cfg=await (await fetch('/api/config')).json();const t0=cfg.days[0];if(t0.open){const r=await (await fetch('/api/slots?date='+t0.date)).json();liveN=r.slots.filter(s=>s.available).length}else liveN=0}
-  $('#svcGrid').innerHTML=cfg.services.map(s=>`<div class="card"><div class="ic">${s.icon}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="pr">${s.price} ₺<span>${s.min} ${T('min')}</span></div></div>`).join('');
-  $('#mq').innerHTML=Array(2).fill(cfg.services.map(s=>`${s.icon} ${s.name}`).join(' &nbsp;•&nbsp; ')+' &nbsp;•&nbsp; Istanbul &nbsp;•&nbsp; ').join('');
-  $('#ph').textContent='📞 '+cfg.phone;$('#wa').href='https://wa.me/'+wa();
+  $('#ph').textContent='📞 '+cfg.phone;$('#wa').href='https://wa.me/'+wa();$('#mcall').href='tel:'+cfg.phone.replace(/\s/g,'');$('#mwa').href='https://wa.me/'+wa();
   let soc='';if(cfg.instagram)soc+=`<a href="${cfg.instagram}" target="_blank" rel="noopener">📸 Instagram</a>`;if(cfg.maps)soc+=`<a href="${cfg.maps}" target="_blank" rel="noopener">🗺️ Google Maps</a>`;soc+=`<a href="tel:${cfg.phone.replace(/\s/g,'')}">📞 ${cfg.phone}</a>`;$('#soc').innerHTML=soc;
   if(cfg.gallery.length){$('#galeri').style.display='';$('#ngal').style.display='';$('#gal').innerHTML=cfg.gallery.map(g=>`<figure onclick="lbi.src='/uploads/${g.file}';lb.classList.add('on')"><img loading="lazy" src="/uploads/${g.file}" alt="${g.caption||'Doğuş Cut Studio'}">${g.caption?`<figcaption>${g.caption}</figcaption>`:''}</figure>`).join('')}
   if(cfg.reviews.length){$('#yorumlar').style.display='';$('#revGrid').innerHTML=cfg.reviews.map(r=>`<div class="card"><div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>${r.text?`<p>"${r.text.replace(/</g,'&lt;')}"</p>`:''}<small>— ${r.name.replace(/</g,'&lt;')}</small></div>`).join('')}
@@ -256,8 +275,13 @@ function io(){
 async function pickDate(d){st.date=d;st.time=null;await loadSlots();render()}
 async function loadSlots(){slots=(await (await fetch(`/api/slots?date=${st.date}&service=${st.service}&persons=${st.persons}&district=${encodeURIComponent(st.district)}`)).json()).slots}
 function side(){
-  const s=svc(),p=st.persons;$('#side').innerHTML=`<h4>${T('sum')}</h4>
-  <div class="r"><span>${T('service')}</span>${s?nm(s)+(p>1?' × '+p:''):'—'}</div><div class="r"><span>${T('dur')}</span>${s?(s.min*p)+' '+T('min'):'—'}</div>
+  const s=svc(),p=st.persons,pl=st.place_type=='İş yerinde'?T('place_work'):T('place_home');
+  $('#side').innerHTML=`<h4>${T('sum')}</h4>
+  <div class="r"><span>${T('service')}</span>${s?nm(s)+(p>1?' × '+p:''):'—'}</div>
+  <div class="r"><span>${T('who_sum')}</span>${st.for_who}</div>
+  <div class="r"><span>${T('loc_sum')}</span>${pl}${st.district?' · '+st.district:''}</div>
+  <div class="r"><span>${T('master_sum')}</span>Doğuş</div>
+  <div class="r"><span>${T('dur')}</span>${s?(s.min*p)+' '+T('min'):'—'}</div>
   <div class="r"><span>${T('date')}</span>${st.date?fmt(st.date)+(st.time?' · '+st.time:''):'—'}</div>${disc?`<div class="r"><span>${T('disc')}</span>%${disc}</div>`:''}
   <div class="r tot"><span>${T('total')}</span>${total()} ₺</div><p class="tip" style="margin-top:10px">${T('pay')}</p>`}
 function render(){
@@ -269,27 +293,39 @@ function render(){
     <div class="mini"><a class="btn sm" download="randevu.ics" href="data:text/calendar;charset=utf-8,${ics}">${T('cal')}</a>
     <a class="btn sm ghost" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, randevu kodum '+done.code)}">${T('wa')}</a>
     <button class="btn sm ghost" onclick="location.reload()">${T('newb')}</button></div></div>`;return}
-  let h=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
-  if(step==1)h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div>`).join('')}</div>
+  let h=`<div class="steps">${[1,2,3,4,5].map(i=>`<i class="${i<step?'done':(i==step?'on':'')}">0${i}</i>`).join('')}</div><div class="step-sub">${T('step_lbl')(step,T('st'+step))}</div>`;
+  if(step==1){const fw=T('for_who_opts');
+    h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><div><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div><span class="chk">${st.service==s.id?'✓':''}</span></div>`).join('')}</div>
+    <div class="klabel">${T('for_who_lbl')}</div><div class="chips">${fw.map((w,idx)=>{const val=TXT.tr.for_who_opts[idx];return `<button type="button" class="chip ${st.for_who==val?'sel':''}" onclick="st.for_who='${val}';render()">${w}</button>`}).join('')}</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;background:#0f0f0f;border:1px solid var(--line);border-radius:12px">
       <span style="font-size:.93rem">${T('ppl')}</span>
       <div style="display:flex;align-items:center;gap:12px">
         <button class="btn sm ghost" type="button" onclick="chgP(-1)">−</button><b>${st.persons} ${T('ppl_u')}</b><button class="btn sm ghost" type="button" onclick="chgP(1)">+</button>
       </div>
-    </div>`;
-  if(step==2){h+=`<h3>${T('st2')}</h3>
+    </div>`;}
+  if(step==2){const dsList=Object.keys(cfg.districts).filter(k=>!distQ||k.toLocaleLowerCase('tr').includes(distQ.toLocaleLowerCase('tr')));
+    h+=`<h3>${T('st2')}</h3>
+    <div class="klabel">${T('place_lbl')}</div>
+    <div class="place2">
+      <div class="opt ${st.place_type!='İş yerinde'?'sel':''}" onclick="st.place_type='Evde';render()"><span class="pic">🏠</span><div><b>${T('place_home')}</b><small>${T('place_home_d')}</small></div></div>
+      <div class="opt ${st.place_type=='İş yerinde'?'sel':''}" onclick="st.place_type='İş yerinde';render()"><span class="pic">💼</span><div><b>${T('place_work')}</b><small>${T('place_work_d')}</small></div></div>
+    </div>
+    <div class="klabel">${T('dist_lbl')}</div>
+    <input id="dq" placeholder="${T('dist_search')}" value="${distQ}" oninput="distQ=this.value;render();const el=$('#dq');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
+    <div class="dlist">${dsList.map(k=>{const hint=k=='Başakşehir'?T('dist_center'):(NEAR_D.has(k)?'~25 dk':'~40 dk');return `<div class="opt ${st.district==k?'sel':''}" onclick="pickDist('${k}')"><b>${k}</b><small>${hint}</small></div>`}).join('')}</div>`;}
+  if(step==3){h+=`<h3>${T('st3')}</h3><div class="klabel">${T('master_lbl')}</div>
+    <div class="master"><div class="av">D</div><div><b style="font-size:1.05rem">Doğuş</b><div class="tip">${T('master_role')}</div><div style="color:var(--gold);font-size:.85rem;margin-top:2px">★★★★★</div></div><div class="mchk">✓</div></div>`;}
+  if(step==4){h+=`<h3>${T('st4')}</h3>
     <div class="opts">${cfg.days.map(d=>{const x=new Date(d.date+'T00:00');return `<div class="opt ${!d.open?'off':''} ${st.date==d.date?'sel':''}" style="${d.full?'border-color:#5a2424':''}" onclick="pickDate('${d.date}')"><small>${GUN[LG][d.weekday]}</small><b>${x.getDate()} ${AY[LG][x.getMonth()]}</b>${d.full?`<small style="color:#ff6b6b;font-weight:700">${T('full_tag')}</small>`:''}</div>`}).join('')}</div>`;
     if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3><div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:12px">${T('full')}</p><a class="btn sm ghost" style="margin-top:8px" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, '+fmt(st.date)+' için acil randevu soracaktım.')}">${T('urgent')}</a>`:''}`}
-  if(step==3){const N=['Müstakil',...Array.from({length:150},(_,i)=>'No: '+(i+1))];
+  if(step==5){const N=['Müstakil',...Array.from({length:150},(_,i)=>'No: '+(i+1))];
     const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:20},(_,i)=>(i+1)+'. Kat')];
     const A=['Müstakil',...Array.from({length:60},(_,i)=>'Daire '+(i+1))];
     const ms=SOK[st.district]?Object.keys(SOK[st.district]).sort((a,b)=>a.localeCompare(b,'tr')):[];
     const ss=(SOK[st.district]&&SOK[st.district][st.mah])||[];
-    h+=`<h3>${T('st3')}</h3><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}">
+    h+=`<h3>${T('st5')}</h3><input id="n" placeholder="${T('name')}" value="${st.name}"><input id="p" type="tel" placeholder="${T('phone')}" value="${st.phone}">
     <input id="e" type="email" placeholder="${T('email')}" value="${st.email}">
     <div style="display:flex;align-items:center;gap:10px;margin:-4px 0 10px;flex-wrap:wrap"><button type="button" class="btn sm ghost" onclick="getLoc()">${T('gps')}</button><span class="tip" id="gmsg">${st.latlng?T('gps_ok'):''}</span></div>
-    <select disabled><option selected>İstanbul (Avrupa Yakası)</option></select>
-    <select id="di" onchange="grab();st.mah='';st.stPick='';render()"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
     <select id="mh" onchange="grab();st.stPick='';render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="spick"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="is_site" onchange="grab();render()"><option value="0" ${st.isSite!='1'?'selected':''}>${T('site_q0')}</option><option value="1" ${st.isSite=='1'?'selected':''}>${T('site_q1')}</option></select>
@@ -297,31 +333,31 @@ function render(){
     <select id="bn"><option value="">${T('bno')}</option>${N.map(x=>`<option ${st.bno==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="fl"><option value="">${T('floor')}</option>${F.map(x=>`<option ${st.floor==x?'selected':''}>${x}</option>`).join('')}</select>
     <select id="ap"><option value="">${T('apt')}</option>${A.map(x=>`<option ${st.apt==x?'selected':''}>${x}</option>`).join('')}</select>
-    <input id="o" placeholder="${T('note')}" value="${st.note}">`;}
-  if(step==4)h+=`<h3>${T('st4')}</h3>${loyMsg}<div class="side" style="position:static"><div class="r"><span>${T('name').replace(' *','')}</span>${st.name}</div><div class="r"><span>${T('phone').replace(' *','')}</span>${st.phone}</div><div class="r"><span>${T('dist').replace(' *','')}</span>${st.district}</div><div class="r"><span>${T('addr').split(' (')[0].replace(' *','')}</span><span style="color:var(--text);text-align:right">${st.address}</span></div><div class="r tot"><span>${T('total')}</span>${total()} ₺</div></div>`;
-  h+=`<div class="err">${err}</div><div class="nav"><button class="btn ghost" ${step==1?'disabled':''} onclick="go(-1)">${T('back')}</button><button class="btn" id="nx" onclick="go(1)">${step==4?T('confirm'):T('next')}</button></div>`;
+    <input id="o" placeholder="${T('note')}" value="${st.note}">`;
+  }
+  h+=`<div class="err">${err}</div><div class="nav"><button class="btn ghost" ${step==1?'disabled':''} onclick="go(-1)">${T('back')}</button><button class="btn" id="nx" onclick="go(1)">${step==5?T('confirm'):T('next')}</button></div>`;
   b.innerHTML=h;
 }
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
 async function chgP(d){st.persons=Math.min(5,Math.max(1,st.persons+d));if(st.date){st.time=null;await loadSlots()}render()}
+function pickDist(k){if(st.district!=k){st.district=k;st.mah='';st.stPick='';if(st.date)st.time=null}render()}
 function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('#gmsg').textContent=T('gps_ok')},()=>{$('#gmsg').textContent=T('gps_err')},{enableHighAccuracy:true,timeout:8000})}
-async function chgD(d){st.district=d;if(st.date){st.time=null;await loadSlots()}render()}
-function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.district=$('#di').value;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.isSite=$('#is_site').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
+function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.mah=$('#mh').value;st.stPick=$('#spick').value;st.isSite=$('#is_site').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
   const sParts=st.isSite=='1'?[st.site,st.block]:[];
   st.address=[st.mah,st.stPick,...sParts,st.bno,st.floor,st.apt].filter(Boolean).join(', ')}
 async function go(dir){
-  err='';if(step==3)grab();
+  err='';if(step==5)grab();
   if(dir<0){step--;return render()}
   if(step==1&&!st.service)err=T('e1');
-  else if(step==2&&!(st.date&&st.time))err=T('e2');
-  else if(step==3){if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.stPick||(st.isSite=='1'&&(!st.site||!st.block))||!st.bno||!st.floor||!st.apt)err=T('e3')}
+  else if(step==2&&!st.district)err=T('e2');
+  else if(step==4&&!(st.date&&st.time))err=T('e4');
+  else if(step==5){if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.stPick||(st.isSite=='1'&&(!st.site||!st.block))||!st.bno||!st.floor||!st.apt)err=T('e5')}
   if(err)return render();
-  if(step==3){disc=0;loyMsg=''}
-  if(step<4){step++;if(step==2&&st.date)await loadSlots();return render()}
+  if(step<5){step++;if(step==4&&st.date)await loadSlots();return render()}
   $('#nx').disabled=true;
   const r=await fetch('/api/book',{method:'POST',body:JSON.stringify(st)});const j=await r.json();
-  if(!r.ok){err=j.error;if(r.status==409){step=2;await pickDate(st.date)}return render()}
+  if(!r.ok){err=j.error;if(r.status==409){step=4;await pickDate(st.date)}return render()}
   done=j;try{localStorage.dogus_me=JSON.stringify({name:st.name,phone:st.phone,email:st.email,district:st.district,mah:st.mah,stPick:st.stPick,isSite:st.isSite,site:st.site,block:st.block,bno:st.bno,floor:st.floor,apt:st.apt})}catch(e){}render();
 }
 /* sorgula + yorum */

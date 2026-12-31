@@ -400,9 +400,14 @@ def create_booking(d, admin=False):
             return {"error": "Bu saat dolu, lütfen başka bir saat seçin."}, 409
         total, fee, disc = price_for(svc, district, phone, persons)
         code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
-        note_txt = str(d.get("note", ""))[:280]
+        place_type = str(d.get("place_type", "")).strip()[:20]
+        for_who = str(d.get("for_who", "")).strip()[:24]
+        tags = [x for x in (place_type, for_who) if x]
+        note_txt = str(d.get("note", "")).strip()[:240]
+        if tags:
+            note_txt = (f"[{' · '.join(tags)}] " + note_txt).strip()[:280]
         if outside_ist:
-            note_txt = ("⚠️ [İL DIŞI] " + note_txt).strip()
+            note_txt = ("⚠️ [İL DIŞI] " + note_txt).strip()[:280]
         cur = db.execute(
             "INSERT INTO appointments(name,phone,address,service,date,time,note,created,code,email,district,total,minutes,status,latlng)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
