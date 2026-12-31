@@ -68,14 +68,14 @@ h2{font-size:clamp(1.8rem,4vw,2.6rem);text-align:center;margin:6px 0 40px}
 .dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:220px;overflow-y:auto;padding-right:2px}
 .dlist .opt{text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
 .svc .opt{text-align:left;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.svc .chk{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;margin-top:2px}.svc .opt.sel .chk{border-color:var(--gold);background:var(--gold);color:#111;font-weight:800}
-.master{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--gold);background:#2a2110;border-radius:14px}.master .av{width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#111;flex-shrink:0}.master .av img{width:100%;height:100%;object-fit:cover;display:block}.master .mchk{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.master{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--gold);background:#2a2110;border-radius:14px}.master .av{width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#111;flex-shrink:0}.master .av img{width:100%;height:100%;object-fit:cover;display:block}.master .mchk{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
 .book h3{margin-bottom:16px}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .opt{background:#0f0f0f;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:center;transition:.15s;font-size:.93rem}
 .opt:hover{border-color:var(--gold)}.opt.sel{border-color:var(--gold);background:#2a2110;box-shadow:0 0 0 1px var(--gold)}.opt.off{opacity:.25;pointer-events:none;text-decoration:line-through}
 .opt small{display:block;color:var(--muted)}.opt .p{color:var(--gold);font-weight:700;display:block}
 .svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.svc .opt{text-align:left}
-input,textarea,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--text);font:inherit;margin-bottom:12px}
+input,textarea,select{width:100%;min-width:0;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--text);font:inherit;margin-bottom:12px}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -83,7 +83,9 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold)}
 .fbox-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .fbox-hd .klabel{margin:0}
 .fbox input,.fbox select{margin-bottom:8px;padding:11px 12px;font-size:.92rem;background:#151515}
-.fbox :last-child{margin-bottom:0}
+.fbox .row2,.fbox .row3{margin-bottom:8px}
+.fbox .row2>*,.fbox .row3>*{margin-bottom:0}
+.fbox>*:last-child{margin-bottom:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .seg button{background:#151515;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 10px;font:inherit;font-size:.86rem;cursor:pointer;transition:.15s}
 .seg button.sel{border-color:var(--gold);background:#2a2110;color:var(--gold2);font-weight:600}
@@ -101,10 +103,11 @@ footer{border-top:1px solid var(--line);padding:50px 6% 30px;text-align:center;c
 .wa{position:fixed;right:18px;bottom:84px;background:#25d366;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 4px 14px #0008;z-index:40}
 .mcta{display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#0b0b0bf0;border-top:1px solid var(--line);z-index:39;gap:8px;grid-template-columns:1fr 1fr 1.35fr}.mcta a,.mcta button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;padding:11px 6px;font-size:.84rem;white-space:nowrap}
 .rv{opacity:0;transform:translateY(30px);transition:.7s}.rv.in{opacity:1;transform:none}
-@media(max-width:860px){.hero .in{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.cta,.live{justify-content:center}.scissor{display:none}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.cta,.live{justify-content:center}.scissor,.wa{display:none}
+ .pill{font-size:.68rem;letter-spacing:1.2px;padding:4px 12px}
  .logo{font-size:.82rem;letter-spacing:.8px;white-space:nowrap}.logo small{font-size:.52rem!important;letter-spacing:1.4px!important}
  header{padding:10px 4%}header.sc{padding:8px 4%}.btn.sm{padding:7px 12px;font-size:.82rem}.lang{padding:4px 9px;font-size:.8rem}
- .bwrap{grid-template-columns:1fr}.side{position:static;order:-1}nav{gap:8px}nav a:not(.btn){display:none}.mcta{display:grid}.row2{grid-template-columns:1fr}footer{padding-bottom:110px}}
+ .bwrap{grid-template-columns:1fr}.side{position:static;order:-1}nav{gap:8px}nav a:not(.btn){display:none}.mcta{display:grid}.row2{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}.row3>:nth-child(3){grid-column:1/-1}footer{padding-bottom:110px}}
 </style>
 </head>
 <body>
@@ -191,16 +194,16 @@ step_lbl:(i,t)=>`Adım ${i} / 5 · ${t}`,place_lbl:'NEREYE GELELİM?',place_home
 dist_lbl:'İLÇE SEÇİN (İSTANBUL AVRUPA YAKASI)',dist_search:'İlçe ara...',
 master_lbl:'USTA TERCİHİ',master_role:'29 yaşında · Saç, sakal ve bakım uzmanı',master_tag:'Seçili usta',
 m_call:'📞 Ara',m_wa:'💬 WhatsApp',loc_sum:'Konum',master_sum:'Usta',
-name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay ve hatırlatma maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Adres',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
+name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Adres',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 btype:'Bina tipi *',bno:'Bina No *',floor:'Kat *',apt:'Daire *',full_tag:'Dolu',st_sel:'Sokak / Cadde seçin *',st_loading:'Sokaklar yükleniyor...',st_other:'Listede yok / Elle yaz',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
 e1:'Bir hizmet seçin.',e2:'İlçe, mahalle, sokak, bina no, kat, daire (sitedeyse site ve blok adı) gerekli.',e4:'Gün ve saat seçin.',e5:'Ad, telefon ve geçerli e-posta gerekli.',min:'dk',
-site_q0:'Apartman / Müstakil (Site değil)',site_q1:'Sitede oturuyorum',site_n:'Site adı *',site_b:'Blok adı / no *',
+site_q0:'Apartman / Müstakil',site_q1:'Sitede oturuyorum',site_n:'Site adı *',site_b:'Blok adı / no *',
 done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için kod + telefon gerekir.',mailed:'Onay e-postası gönderildi.',cal:'📅 Takvime Ekle',wa:"WhatsApp'tan Yaz",newb:'Yeni Randevu',
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
 open_h:(a,b)=>`Sadece İstanbul Avrupa Yakası · <span style="white-space:nowrap">🕒 Her gün ${a} - ${b}</span>`,
-ppl_note:'💬 Aynı adreste birden fazla kişi tıraş olacaksa, süre planlaması için lütfen WhatsApp üzerinden önceden bilgi veriniz.',ppl_wa:'Merhaba, aynı adreste birden fazla kişi için randevu planlamak istiyorum.',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
+ppl_note:'💬 Aynı adreste birden fazla kişi tıraş olacaksa, süre planlaması için lütfen WhatsApp üzerinden önceden bilgi veriniz.',ppl_wa:'Merhaba, aynı adreste birden fazla kişi için randevu planlamak istiyorum.',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_w:'📍 Konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
 en:{logo_sub:'ISTANBUL EUROPEAN HOME BARBER',n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
 pill:'✦ Home Barber · Istanbul European Side ✦',h1:'Skip the barbershop,<br><span class="gold">Doğuş comes to you.</span>',hero_p:'No queues, no traffic, no wasted time. Professional haircut and beard design with salon quality, at home.',
 cta1:'Book Now →',cta2:'See Services',sub_services:'Services',h2_services:'Your personal <span class="gold">grooming menu</span>',sub_how:'Process',h2_how:'<span class="gold">3 steps</span> to your door',
@@ -217,16 +220,16 @@ step_lbl:(i,t)=>`Step ${i} / 5 · ${t}`,place_lbl:'WHERE SHOULD WE COME?',place_
 dist_lbl:'SELECT DISTRICT (ISTANBUL EUROPEAN SIDE)',dist_search:'Search district...',
 master_lbl:'BARBER PREFERENCE',master_role:'29 y/o · Hair, beard & grooming specialist',master_tag:'Selected',
 m_call:'📞 Call',m_wa:'💬 WhatsApp',loc_sum:'Location',master_sum:'Barber',
-name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Address',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
+name:'Full name *',phone:'Phone *',email:'Email (for confirmation) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Address',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 btype:'Building type *',bno:'Bldg No *',floor:'Floor *',apt:'Apt *',full_tag:'Full',st_sel:'Select street / avenue *',st_loading:'Loading streets...',st_other:'Not listed / Type manually',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
 e1:'Select a service.',e2:'District, neighborhood, street, building no, floor, apt (and site/block if complex) required.',e4:'Select day and time.',e5:'Name, phone and valid email required.',min:'min',
-site_q0:'Apartment / House (Not a complex)',site_q1:'I live in a residential complex (Site)',site_n:'Complex (Site) name *',site_b:'Block name / no *',
+site_q0:'Apartment / House',site_q1:'Residential complex (Site)',site_n:'Complex (Site) name *',site_b:'Block name / no *',
 done:'Booking received!',codeTip:'Keep this code. You need code + phone to look up or cancel.',mailed:'Confirmation email sent.',cal:'📅 Add to Calendar',wa:'Message on WhatsApp',newb:'New Booking',
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
 open_h:(a,b)=>`Istanbul European Side only · <span style="white-space:nowrap">🕒 Every day ${a} - ${b}</span>`,
-ppl_note:'💬 If more than one person will be groomed at the same address, please notify us via WhatsApp in advance for scheduling.',ppl_wa:'Hello, I would like to schedule a booking for multiple people at the same address.',gps:'📍 Add current location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
+ppl_note:'💬 If more than one person will be groomed at the same address, please notify us via WhatsApp in advance for scheduling.',ppl_wa:'Hello, I would like to schedule a booking for multiple people at the same address.',gps:'📍 Add current location (optional)',gps_w:'📍 Add location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
 };
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
@@ -318,7 +321,7 @@ function render(){
     <input id="dq" placeholder="${T('dist_search')}" value="${distQ}" oninput="distQ=this.value;render();const el=$('#dq');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
     <div class="dlist" style="margin-bottom:14px">${dsList.map(k=>`<div class="opt ${st.district==k?'sel':''}" onclick="pickDist('${k}')"><b>${k}</b></div>`).join('')}</div>
     <div class="fbox" style="margin-bottom:0">
-      <div class="fbox-hd"><div class="klabel">${LG=='en'?'ADDRESS DETAILS':'AÇIK ADRES'}${st.district?' · '+st.district:''}</div><button type="button" class="btn sm ghost" style="padding:5px 11px;font-size:.78rem" onclick="getLoc()">${st.latlng?T('gps_ok'):T('gps')}</button></div>
+      <div class="fbox-hd"><div class="klabel">${LG=='en'?'ADDRESS DETAILS':'AÇIK ADRES'}${st.district?' · '+st.district:''}</div><button type="button" class="btn sm ghost" style="padding:5px 11px;font-size:.78rem" onclick="getLoc()">${st.latlng?T('gps_ok'):(st.place_type=='İş yerinde'?T('gps_w'):T('gps'))}</button></div>
       <div class="row2">
         <select id="mh" onchange="grabAddr();st.stPick='';render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
         <select id="spick"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}</select>
