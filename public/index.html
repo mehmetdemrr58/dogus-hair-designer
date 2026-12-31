@@ -281,8 +281,8 @@ function io(){
   document.querySelectorAll('.rv').forEach(e=>o.observe(e));
   addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>30));
 }
-async function pickDate(d){st.date=d;st.time=null;await loadSlots();render()}
-async function loadSlots(){slots=(await (await fetch(`/api/slots?date=${st.date}&service=${st.service}&persons=${st.persons}&district=${encodeURIComponent(st.district)}`)).json()).slots}
+async function pickDate(d){st.date=d;st.time=null;slots=null;render();await loadSlots();render()}
+async function loadSlots(){try{const r=await fetch(`/api/slots?date=${st.date}&service=${st.service}&persons=${st.persons}&district=${encodeURIComponent(st.district)}`);slots=(await r.json()).slots||[]}catch(e){slots=[]}}
 function side(){
   const s=svc(),p=st.persons,pl=st.place_type=='İş yerinde'?T('place_work'):T('place_home');
   $('#side').innerHTML=`<h4>${T('sum')}</h4>
@@ -321,7 +321,7 @@ function render(){
     <div class="master"><div class="av"><img src="/dogus.jpg" alt="Doğuş Demir"></div><div><b style="font-size:1.05rem">Doğuş Demir</b><div class="tip">${T('master_role')}</div><div style="color:var(--gold);font-size:.85rem;margin-top:2px">★★★★★</div></div><div class="mchk">✓</div></div>`;}
   if(step==4){h+=`<h3>${T('st4')}</h3>
     <div class="opts">${cfg.days.map(d=>{const x=new Date(d.date+'T00:00');return `<div class="opt ${!d.open?'off':''} ${st.date==d.date?'sel':''}" style="${d.full?'border-color:#5a2424':''}" onclick="pickDate('${d.date}')"><small>${GUN[LG][d.weekday]}</small><b>${x.getDate()} ${AY[LG][x.getMonth()]}</b>${d.full?`<small style="color:#ff6b6b;font-weight:700">${T('full_tag')}</small>`:''}</div>`}).join('')}</div>`;
-    if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3><div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:12px">${T('full')}</p><a class="btn sm ghost" style="margin-top:8px" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, '+fmt(st.date)+' için acil randevu soracaktım.')}">${T('urgent')}</a>`:''}`}
+    if(st.date)h+=`<h3 style="margin-top:22px">${T('hour')}</h3>${slots===null?`<p class="tip">${LG=='en'?'Loading times...':'Saatler yükleniyor...'}</p>`:`<div class="opts">${slots.length?slots.map(s=>`<div class="opt ${!s.available?'off':''} ${st.time==s.time?'sel':''}" onclick="st.time='${s.time}';render()">${s.time}</div>`).join(''):`<p class="tip">${T('closed')}</p>`}</div>${slots.length&&!slots.some(s=>s.available)?`<p class="tip" style="margin-top:12px">${T('full')}</p><a class="btn sm ghost" style="margin-top:8px" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent('Merhaba, '+fmt(st.date)+' için acil randevu soracaktım.')}">${T('urgent')}</a>`:''}`}`}
   if(step==5){const N=['Müstakil',...Array.from({length:150},(_,i)=>'No: '+(i+1))];
     const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:20},(_,i)=>(i+1)+'. Kat')];
     const A=['Müstakil',...Array.from({length:60},(_,i)=>'Daire '+(i+1))];
@@ -370,7 +370,7 @@ async function go(dir){
   else if(step==4&&!(st.date&&st.time))err=T('e4');
   else if(step==5){if(!st.name||st.phone.replace(/\D/g,'').length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)||!st.district||!st.mah||!st.stPick||(st.isSite=='1'&&(!st.site||!st.block))||!st.bno||!st.floor||!st.apt)err=T('e5')}
   if(err)return render();
-  if(step<5){step++;if(step==4&&st.date)await loadSlots();return render()}
+  if(step<5){step++;if(step==4){if(!st.date){const d0=cfg.days.find(d=>d.open&&!d.full)||cfg.days.find(d=>d.open);if(d0)st.date=d0.date}if(st.date){slots=null;render();await loadSlots()}}return render()}
   $('#nx').disabled=true;
   const r=await fetch('/api/book',{method:'POST',body:JSON.stringify(st)});const j=await r.json();
   if(!r.ok){err=j.error;if(r.status==409){step=4;await pickDate(st.date)}return render()}
