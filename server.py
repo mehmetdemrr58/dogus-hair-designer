@@ -313,7 +313,7 @@ def valid_date(d):
         dt = datetime.strptime(d, "%Y-%m-%d").date()
     except Exception:
         return None
-    if dt < today_tr() or dt > today_tr() + timedelta(days=DAYS_AHEAD):
+    if dt <= today_tr() or dt > today_tr() + timedelta(days=DAYS_AHEAD):
         return None
     return dt
 
@@ -466,7 +466,7 @@ def build_config():
     for r in r_app:
         by_day.setdefault(r["date"], []).append((mins(r["time"]), mins(r["time"]) + (r["minutes"] or 60) + travel_min(r["district"] or "")))
     days = []
-    start_i = 1 if skip_today else 0
+    start_i = 1
     for i in range(start_i, DAYS_AHEAD + 1):
         d = now.date() + timedelta(days=i)
         ds = d.isoformat()
