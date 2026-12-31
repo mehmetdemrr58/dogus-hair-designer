@@ -186,11 +186,11 @@ q3:'Ödeme nasıl yapılıyor?',a3:'Hizmet sonrası nakit veya IBAN (havale/FAST
 lk_title:'Randevumu Sorgula',lk_code:'Randevu kodu (örn. A1B2C3)',lk_phone:'Telefon numaranız',lk_btn:'Sorgula',lk_cancel:'İptal Et',close:'Kapat',rv_text:'Yorumunuz (opsiyonel)',rv_send:'Yorumu Gönder',
 live_n:n=>`Bugün ${n} boş saat var, yerini ayırt`,live_0:'Yarın ve sonraki günler için randevunu ayırt',rev_cnt:(a,c)=>`★ ${a} (${c} yorum)`,
 loy:(e,p)=>`Her ${e}. randevunda %${p} indirim.`,
-st1:'Hizmet seçin',st2:'Adres bilgileri',st3:'Usta tercihi',st4:'Gün ve saat',st5:'İletişim ve onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
-step_lbl:(i,t)=>`Adım ${i} / 5 · ${t}`,
+st1:'Hizmet seçin',st2:'Konum ve adres',st3:'Usta tercihi',st4:'Gün ve saat',st5:'İletişim ve onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
+step_lbl:(i,t)=>`Adım ${i} / 5 · ${t}`,place_lbl:'NEREYE GELELİM?',place_home:'Evde',place_home_d:'Daire, müstakil, site',place_work:'İş yerinde',place_work_d:'Ofis, mağaza, otel',
 dist_lbl:'İLÇE SEÇİN (İSTANBUL AVRUPA YAKASI)',dist_search:'İlçe ara...',
 master_lbl:'USTA TERCİHİ',master_role:'29 yaşında · Saç, sakal ve bakım uzmanı',master_tag:'Seçili usta',
-m_call:'📞 Ara',m_wa:'💬 WhatsApp',loc_sum:'İlçe',master_sum:'Usta',
+m_call:'📞 Ara',m_wa:'💬 WhatsApp',loc_sum:'Konum',master_sum:'Usta',
 name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay ve hatırlatma maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Adres',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste (evde) misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
 btype:'Bina tipi *',bno:'Bina No *',floor:'Kat *',apt:'Daire *',full_tag:'Dolu',st_sel:'Sokak / Cadde seçin *',st_loading:'Sokaklar yükleniyor...',st_other:'Listede yok / Elle yaz',
 back:'← Geri',next:'Devam →',confirm:'Randevuyu Onayla ✓',sum:'Randevu Özeti',service:'Hizmet',dur:'Süre',date:'Tarih',visit:'Ev ziyareti',disc:'Sadakat indirimi',total:'Toplam',pay:'Ödeme hizmet sonrası nakit veya IBAN.',
@@ -212,11 +212,11 @@ q3:'How do I pay?',a3:'Pay by cash or IBAN (bank transfer) after the service.',q
 lk_title:'My Booking',lk_code:'Booking code (e.g. A1B2C3)',lk_phone:'Your phone number',lk_btn:'Search',lk_cancel:'Cancel booking',close:'Close',rv_text:'Your review (optional)',rv_send:'Send review',
 live_n:n=>`${n} free slot${n==1?'':'s'} today, reserve yours`,live_0:"Book for tomorrow and upcoming days",rev_cnt:(a,c)=>`★ ${a} (${c} reviews)`,
 loy:(e,p)=>`${p}% off on every ${e}th booking.`,
-st1:'Choose a service',st2:'Address details',st3:'Barber preference',st4:'Day & time',st5:'Contact & confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
-step_lbl:(i,t)=>`Step ${i} / 5 · ${t}`,
+st1:'Choose a service',st2:'Location & address',st3:'Barber preference',st4:'Day & time',st5:'Contact & confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
+step_lbl:(i,t)=>`Step ${i} / 5 · ${t}`,place_lbl:'WHERE SHOULD WE COME?',place_home:'At home',place_home_d:'Apartment, house, complex',place_work:'At workplace',place_work_d:'Office, shop, hotel',
 dist_lbl:'SELECT DISTRICT (ISTANBUL EUROPEAN SIDE)',dist_search:'Search district...',
 master_lbl:'BARBER PREFERENCE',master_role:'29 y/o · Hair, beard & grooming specialist',master_tag:'Selected',
-m_call:'📞 Call',m_wa:'💬 WhatsApp',loc_sum:'District',master_sum:'Barber',
+m_call:'📞 Call',m_wa:'💬 WhatsApp',loc_sum:'Location',master_sum:'Barber',
 name:'Full name *',phone:'Phone *',email:'Email (for confirmation/reminder) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Address',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
 btype:'Building type *',bno:'Bldg No *',floor:'Floor *',apt:'Apt *',full_tag:'Full',st_sel:'Select street / avenue *',st_loading:'Loading streets...',st_other:'Not listed / Type manually',
 back:'← Back',next:'Next →',confirm:'Confirm Booking ✓',sum:'Booking Summary',service:'Service',dur:'Duration',date:'Date',visit:'Home visit',disc:'Loyalty discount',total:'Total',pay:'Pay by cash or IBAN after service.',
@@ -231,7 +231,7 @@ ppl_note:'💬 If more than one person will be groomed at the same address, plea
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,SOK={},step=1,distQ='',st={service:null,persons:1,date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,SOK={},step=1,distQ='',st={service:null,persons:1,place_type:'Evde',date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
@@ -281,10 +281,10 @@ function io(){
 async function pickDate(d){st.date=d;st.time=null;slots=null;render();await loadSlots();render()}
 async function loadSlots(){try{const r=await fetch(`/api/slots?date=${st.date}&service=${st.service}&persons=${st.persons}&district=${encodeURIComponent(st.district)}`);slots=(await r.json()).slots||[]}catch(e){slots=[]}}
 function side(){
-  const s=svc(),p=st.persons;
+  const s=svc(),p=st.persons,pl=st.place_type=='İş yerinde'?T('place_work'):T('place_home');
   $('#side').innerHTML=`<h4>${T('sum')}</h4>
   <div class="r"><span>${T('service')}</span>${s?nm(s)+(p>1?' × '+p:''):'—'}</div>
-  <div class="r"><span>${T('loc_sum')}</span>${st.district||'—'}</div>
+  <div class="r"><span>${T('loc_sum')}</span>${pl}${st.district?' · '+st.district:''}</div>
   <div class="r"><span>${T('master_sum')}</span>Doğuş Demir</div>
   <div class="r"><span>${T('dur')}</span>${s?(s.min*p)+' '+T('min'):'—'}</div>
   <div class="r"><span>${T('date')}</span>${st.date?fmt(st.date)+(st.time?' · '+st.time:''):'—'}</div>${disc?`<div class="r"><span>${T('disc')}</span>%${disc}</div>`:''}
@@ -309,6 +309,11 @@ function render(){
     const ms=SOK[st.district]?Object.keys(SOK[st.district]).sort((a,b)=>a.localeCompare(b,'tr')):[];
     const ss=(SOK[st.district]&&SOK[st.district][st.mah])||[];
     h+=`<h3>${T('st2')}</h3>
+    <div class="klabel">${T('place_lbl')}</div>
+    <div class="place2" style="margin-bottom:14px">
+      <div class="opt ${st.place_type!='İş yerinde'?'sel':''}" onclick="grabAddr();st.place_type='Evde';render()"><span class="pic">🏠</span><div><b>${T('place_home')}</b><small>${T('place_home_d')}</small></div></div>
+      <div class="opt ${st.place_type=='İş yerinde'?'sel':''}" onclick="grabAddr();st.place_type='İş yerinde';render()"><span class="pic">💼</span><div><b>${T('place_work')}</b><small>${T('place_work_d')}</small></div></div>
+    </div>
     <div class="klabel">${T('dist_lbl')}</div>
     <input id="dq" placeholder="${T('dist_search')}" value="${distQ}" oninput="distQ=this.value;render();const el=$('#dq');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
     <div class="dlist" style="margin-bottom:14px">${dsList.map(k=>`<div class="opt ${st.district==k?'sel':''}" onclick="pickDist('${k}')"><b>${k}</b></div>`).join('')}</div>
