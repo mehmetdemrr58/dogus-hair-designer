@@ -65,8 +65,6 @@ h2{font-size:clamp(1.8rem,4vw,2.6rem);text-align:center;margin:6px 0 40px}
 .klabel{font-size:.75rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:16px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#0f0f0f;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;font-size:.85rem;cursor:pointer;transition:.15s}.chip:hover{border-color:var(--gold)}.chip.sel{border-color:var(--gold);background:#2a2110;color:var(--gold2);font-weight:600}
 .place2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.place2 .opt{text-align:left;display:flex;align-items:center;gap:10px;padding:14px}.place2 .opt .pic{font-size:1.5rem}
-.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:220px;overflow-y:auto;padding-right:2px}
-.dlist .opt{text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
 .svc .opt{text-align:left;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.svc .chk{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;margin-top:2px}.svc .opt.sel .chk{border-color:var(--gold);background:var(--gold);color:#111;font-weight:800}
 .master{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--gold);background:#2a2110;border-radius:14px}.master .av{width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#111;flex-shrink:0}.master .av img{width:100%;height:100%;object-fit:cover;display:block}.master .mchk{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
 .book h3{margin-bottom:16px}
@@ -191,7 +189,6 @@ live_n:n=>`Bugün ${n} boş saat var, yerini ayırt`,live_0:'Yarın ve sonraki g
 loy:(e,p)=>`Her ${e}. randevunda %${p} indirim.`,
 st1:'Hizmet seçin',st2:'Konum ve adres',st3:'Usta tercihi',st4:'Gün ve saat',st5:'İletişim ve onay',hour:'Saat',closed:'Bu gün kapalı.',full:'Bu gün tamamen dolu, başka gün seçin.',
 step_lbl:(i,t)=>`Adım ${i} / 5 · ${t}`,place_lbl:'NEREYE GELELİM?',place_home:'Evde',place_home_d:'Daire, müstakil, site',place_work:'İş yerinde',place_work_d:'Ofis, mağaza, otel',
-dist_lbl:'İLÇE SEÇİN (İSTANBUL AVRUPA YAKASI)',dist_search:'İlçe ara...',
 master_lbl:'USTA TERCİHİ',master_role:'29 yaşında · Saç, sakal ve bakım uzmanı',master_tag:'Seçili usta',
 m_call:'📞 Ara',m_wa:'💬 WhatsApp',loc_sum:'Konum',master_sum:'Usta',
 name:'Ad Soyad *',phone:'Telefon *',email:'E-posta (onay maili için) *',dist:'Avrupa Yakası ilçesi seçin *',mah:'Mahalle seçin *',addr:'Adres',addr_gps:'Site / apartman adı (opsiyonel)',gps_ask:'Şu an randevu vereceğiniz adreste misiniz? GPS konumunuz alınacak.',note:'Not (opsiyonel)',
@@ -217,7 +214,6 @@ live_n:n=>`${n} free slot${n==1?'':'s'} today, reserve yours`,live_0:"Book for t
 loy:(e,p)=>`${p}% off on every ${e}th booking.`,
 st1:'Choose a service',st2:'Location & address',st3:'Barber preference',st4:'Day & time',st5:'Contact & confirm',hour:'Time',closed:'Closed this day.',full:'Fully booked, pick another day.',
 step_lbl:(i,t)=>`Step ${i} / 5 · ${t}`,place_lbl:'WHERE SHOULD WE COME?',place_home:'At home',place_home_d:'Apartment, house, complex',place_work:'At workplace',place_work_d:'Office, shop, hotel',
-dist_lbl:'SELECT DISTRICT (ISTANBUL EUROPEAN SIDE)',dist_search:'Search district...',
 master_lbl:'BARBER PREFERENCE',master_role:'29 y/o · Hair, beard & grooming specialist',master_tag:'Selected',
 m_call:'📞 Call',m_wa:'💬 WhatsApp',loc_sum:'Location',master_sum:'Barber',
 name:'Full name *',phone:'Phone *',email:'Email (for confirmation) *',dist:'Select European Side district *',mah:'Select neighborhood *',addr:'Address',addr_gps:'Building / site name (optional)',gps_ask:'Are you currently at the appointment address? Your GPS location will be shared.',note:'Note (optional)',
@@ -234,7 +230,7 @@ ppl_note:'💬 If more than one person will be groomed at the same address, plea
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
 const GUN={tr:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},AY={tr:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
-let cfg,SOK={},step=1,distQ='',st={service:null,persons:1,place_type:'Evde',date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
+let cfg,SOK={},step=1,st={service:null,persons:1,place_type:'Evde',date:null,time:null,name:'',phone:'',email:'',district:'',mah:'',stPick:'',isSite:'0',site:'',block:'',bno:'',floor:'',apt:'',address:'',latlng:'',note:''},slots=[],err='',done=null,disc=0,liveN=null;
 const $=s=>document.querySelector(s),svc=()=>cfg.services.find(x=>x.id==st.service);
 const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getDate()} ${AY[LG][x.getMonth()]} ${GUN[LG][(x.getDay()+6)%7]}`};
 const fee=()=>st.district?cfg.districts[st.district]:0;
@@ -305,7 +301,7 @@ function render(){
   if(step==1){
     h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><div><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div><span class="chk">${st.service==s.id?'✓':''}</span></div>`).join('')}</div>
     <div class="fbox" style="margin-top:14px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tip" style="color:#ccc;flex:1;min-width:200px">${T('ppl_note')}</span><a class="btn sm ghost" style="padding:6px 12px;font-size:.8rem" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent(T('ppl_wa'))}">${T('m_wa')}</a></div>`;}
-  if(step==2){const dsList=Object.keys(cfg.districts).filter(k=>!distQ||k.toLocaleLowerCase('tr').includes(distQ.toLocaleLowerCase('tr')));
+  if(step==2){
     const N=['Müstakil',...Array.from({length:150},(_,i)=>'No: '+(i+1))];
     const F=['Zemin / Giriş','Bahçe Katı','Müstakil',...Array.from({length:20},(_,i)=>(i+1)+'. Kat')];
     const A=['Müstakil',...Array.from({length:60},(_,i)=>'Daire '+(i+1))];
@@ -317,11 +313,9 @@ function render(){
       <div class="opt ${st.place_type!='İş yerinde'?'sel':''}" onclick="grabAddr();st.place_type='Evde';render()"><span class="pic">🏠</span><div><b>${T('place_home')}</b><small>${T('place_home_d')}</small></div></div>
       <div class="opt ${st.place_type=='İş yerinde'?'sel':''}" onclick="grabAddr();st.place_type='İş yerinde';render()"><span class="pic">💼</span><div><b>${T('place_work')}</b><small>${T('place_work_d')}</small></div></div>
     </div>
-    <div class="klabel">${T('dist_lbl')}</div>
-    <input id="dq" placeholder="${T('dist_search')}" value="${distQ}" oninput="distQ=this.value;render();const el=$('#dq');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
-    <div class="dlist" style="margin-bottom:14px">${dsList.map(k=>`<div class="opt ${st.district==k?'sel':''}" onclick="pickDist('${k}')"><b>${k}</b></div>`).join('')}</div>
     <div class="fbox" style="margin-bottom:0">
       <div class="fbox-hd"><div class="klabel">${LG=='en'?'ADDRESS DETAILS':'AÇIK ADRES'}${st.district?' · '+st.district:''}</div><button type="button" class="btn sm ghost" style="padding:5px 11px;font-size:.78rem" onclick="getLoc()">${st.latlng?T('gps_ok'):(st.place_type=='İş yerinde'?T('gps_w'):T('gps'))}</button></div>
+      <select id="di" onchange="pickDist(this.value)"><option value="">${T('dist')}</option>${Object.keys(cfg.districts).map(k=>`<option ${st.district==k?'selected':''} value="${k}">${k}</option>`).join('')}</select>
       <div class="row2">
         <select id="mh" onchange="grabAddr();st.stPick='';render()"><option value="">${T('mah')}</option>${ms.map(x=>`<option ${st.mah==x?'selected':''}>${x}</option>`).join('')}</select>
         <select id="spick"><option value="">${T('st_sel')}</option>${ss.map(x=>`<option ${st.stPick==x?'selected':''}>${x}</option>`).join('')}</select>
@@ -354,7 +348,7 @@ function render(){
 }
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
-function pickDist(k){if(st.district!=k){st.district=k;st.mah='';st.stPick='';if(st.date)st.time=null}render()}
+function pickDist(k){grabAddr();if(st.district!=k){st.district=k;st.mah='';st.stPick='';if(st.date)st.time=null}render()}
 function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);render()},()=>{alert(T('gps_err'))},{enableHighAccuracy:true,timeout:8000})}
 function grabAddr(){if(!$('#mh'))return;st.mah=$('#mh').value;st.stPick=$('#spick').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn')?$('#bn').value:'';st.floor=$('#fl').value;st.apt=$('#ap').value;
   const sParts=st.isSite=='1'?[st.site,st.block]:[st.bno];
