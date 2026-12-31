@@ -201,7 +201,7 @@ done:'Randevunuz alındı!',codeTip:'Bu kodu saklayın. Sorgulama/iptal için ko
 loyBadge:p=>`🎉 Tebrikler! Bu randevunuzda %${p} sadakat indirimi uygulandı.`,loyInfo:(l,e)=>`⭐ Sadakat: ${e}. randevuda indirim. Kalan: ${l}`,
 nf:'Randevu bulunamadı.',status:'Durum',cancelq:'Randevu iptal edilsin mi?',cancelled:'✅ Randevunuz iptal edildi.',cfail:'❌ İptal edilemedi',pick:'Puan seçin.',thx:'✅ Teşekkürler! Yorumunuz onaydan sonra yayınlanacak.',
 open_h:(a,b)=>`Sadece İstanbul Avrupa Yakası · <span style="white-space:nowrap">🕒 Her gün ${a} - ${b}</span>`,
-ppl:'Kişi sayısı (aynı adres)',ppl_u:'kişi',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
+ppl_note:'💬 Aynı adreste birden fazla kişi tıraş olacaksa, süre planlaması için lütfen WhatsApp üzerinden önceden bilgi veriniz.',ppl_wa:'Merhaba, aynı adreste birden fazla kişi için randevu planlamak istiyorum.',gps:'📍 Evdeysen konum ekle (opsiyonel)',gps_ok:'✅ Konum eklendi',gps_err:'Konum izni verilmedi',urgent:"💬 Acil randevu için WhatsApp'tan sor"},
 en:{logo_sub:'ISTANBUL EUROPEAN HOME BARBER',n_services:'Services',n_how:'How it works',n_gallery:'Gallery',n_lookup:'My Booking',n_book:'Book Now',
 pill:'✦ Home Barber · Istanbul European Side ✦',h1:'Skip the barbershop,<br><span class="gold">Doğuş comes to you.</span>',hero_p:'No queues, no traffic, no wasted time. Professional haircut and beard design with salon quality, at home.',
 cta1:'Book Now →',cta2:'See Services',sub_services:'Services',h2_services:'Your personal <span class="gold">grooming menu</span>',sub_how:'Process',h2_how:'<span class="gold">3 steps</span> to your door',
@@ -228,7 +228,7 @@ done:'Booking received!',codeTip:'Keep this code. You need code + phone to look 
 loyBadge:p=>`🎉 Congrats! ${p}% loyalty discount applied.`,loyInfo:(l,e)=>`⭐ Loyalty: discount every ${e}th booking. Remaining: ${l}`,
 nf:'Booking not found.',status:'Status',cancelq:'Cancel this booking?',cancelled:'✅ Booking cancelled.',cfail:'❌ Could not cancel',pick:'Pick a rating.',thx:'✅ Thanks! Your review will appear after approval.',
 open_h:(a,b)=>`Istanbul European Side only · <span style="white-space:nowrap">🕒 Every day ${a} - ${b}</span>`,
-ppl:'People (same address)',ppl_u:'person',gps:'📍 Add current location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
+ppl_note:'💬 If more than one person will be groomed at the same address, please notify us via WhatsApp in advance for scheduling.',ppl_wa:'Hello, I would like to schedule a booking for multiple people at the same address.',gps:'📍 Add current location (optional)',gps_ok:'✅ Location added',gps_err:'Location not allowed',urgent:'💬 Ask on WhatsApp for urgent booking'},
 };
 // add missing tr keys below
 let LG=localStorage.lg||'tr';const T=k=>TXT[LG][k];
@@ -306,7 +306,7 @@ function render(){
   if(step==1){const fw=T('for_who_opts');
     h+=`<h3>${T('st1')}</h3><div class="svc">${cfg.services.map(s=>`<div class="opt ${st.service==s.id?'sel':''}" onclick="selSvc('${s.id}')"><div><span style="font-size:1.4rem">${s.icon}</span> <b>${nm(s)}</b><small>${s.min} ${T('min')}</small><span class="p">${s.price} ₺</span></div><span class="chk">${st.service==s.id?'✓':''}</span></div>`).join('')}</div>
     <div class="klabel">${T('for_who_lbl')}</div><div class="chips">${fw.map((w,idx)=>{const val=TXT.tr.for_who_opts[idx];return `<button type="button" class="chip ${st.for_who==val?'sel':''}" onclick="st.for_who='${val}';render()">${w}</button>`}).join('')}</div>
-    <div class="klabel">${T('ppl')}</div><div class="chips">${[1,2,3,4,5].map(n=>`<button type="button" class="chip ${st.persons==n?'sel':''}" onclick="setP(${n})">${n} ${T('ppl_u')}</button>`).join('')}</div>`;}
+    <div class="fbox" style="margin-top:14px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tip" style="color:#ccc;flex:1;min-width:200px">${T('ppl_note')}</span><a class="btn sm ghost" style="padding:6px 12px;font-size:.8rem" target="_blank" href="https://wa.me/${wa()}?text=${encodeURIComponent(T('ppl_wa'))}">${T('m_wa')}</a></div>`;}
   if(step==2){const dsList=Object.keys(cfg.districts).filter(k=>!distQ||k.toLocaleLowerCase('tr').includes(distQ.toLocaleLowerCase('tr')));
     h+=`<h3>${T('st2')}</h3>
     <div class="klabel">${T('place_lbl')}</div>
@@ -357,7 +357,6 @@ function render(){
 }
 let loyMsg='';
 async function selSvc(id){st.service=id;if(st.date){st.time=null;await loadSlots()}render()}
-async function setP(n){st.persons=n;if(st.date){st.time=null;await loadSlots()}render()}
 function pickDist(k){if(st.district!=k){st.district=k;st.mah='';st.stPick='';if(st.date)st.time=null}render()}
 function getLoc(){if(!navigator.geolocation||!confirm(T('gps_ask')))return;navigator.geolocation.getCurrentPosition(p=>{st.latlng=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);render()},()=>{alert(T('gps_err'))},{enableHighAccuracy:true,timeout:8000})}
 function grab(){st.name=$('#n').value.trim();st.phone=$('#p').value.trim();st.email=$('#e').value.trim();st.mah=$('#mh').value;st.stPick=$('#spick').value;st.site=$('#sn')?$('#sn').value.trim():st.site;st.block=$('#sb')?$('#sb').value.trim():st.block;st.bno=$('#bn').value;st.floor=$('#fl').value;st.apt=$('#ap').value;st.note=$('#o').value.trim();
